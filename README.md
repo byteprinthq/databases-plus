@@ -2,6 +2,8 @@
 
 Work with the databases of a server right in the panel: look into tables, change rows, run SQL, import, export and copy.
 
+Made by [Zrzur](https://zrzur.com), part of [Byteprint](https://github.com/byteprinthq): extensions and a new look for Pterodactyl v2.
+
 ![The rows of a table, with the list of tables beside them](art/page.webp)
 
 ## What you get
@@ -211,11 +213,14 @@ The databases of the servers are not touched either way. If you set up phpMyAdmi
 Tests: `tests/units.php` needs only PHP and `tests/scan.test.mjs` only Node. The others run inside a test panel with a database host and make servers, databases and
 people of their own: `php tests/bench.php panel "<name of the host>"`, and the same with `walls` (attacks) and `undo`. Not on a panel people use.
 
-By Zrzur.
+## Made by Zrzur
+
+This is part of [Byteprint](https://github.com/byteprinthq), a volunteer project by [Zrzur](https://zrzur.com), the open-source group chat for friends and communities.
+Questions and wishes: the issues here, or the [Zrzur server](https://zrzur.cc/zrzur).
 
 ## Licence
 
-[PolyForm Perimeter 1.0.0](LICENSE). Copyright (c) 2026 Zrzur. In plain words (the licence itself is what counts):
+[PolyForm Perimeter 1.0.0](LICENSE). Copyright (c) 2026 [Zrzur](https://zrzur.com). In plain words (the licence itself is what counts):
 
 - You may use it for free, also on a panel you earn money with.
 - You may read the code, change it for yourself, and send changes back.

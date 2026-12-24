@@ -1,0 +1,23 @@
+{
+    "version": 1,
+    "games": "all",
+    "closing": "stays",
+    "limits": {
+        "change": {
+            "type": "switch",
+            "default": true
+        },
+        "sql": {
+            "type": "switch",
+            "default": true
+        },
+        "import_size": {
+            "type": "number",
+            "min": 0,
+            "max": 100000,
+            "default": 0,
+            "unit": "MB",
+            "none": 0
+        }
+    }
+}

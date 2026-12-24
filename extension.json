@@ -1,0 +1,21 @@
+{
+  "id": "databases-plus",
+  "name": "Databases",
+  "version": "1.0.0",
+  "author": "Zrzur",
+  "license": "PolyForm-Perimeter-1.0.0",
+  "icon": "art/icon.png",
+  "description": "Work with the databases of a server in the panel: look into tables, change rows, run SQL, import, export and copy.",
+  "keywords": ["database", "mysql", "mariadb", "sql", "phpmyadmin"],
+  "provider": "Databases\\DatabasesProvider",
+  "autoload": { "Databases\\": "php/" },
+  "requires": { "panel": "^2.0", "php": "^8.4", "sdk": "^2.0" },
+  "ui": {
+    "entry": "dist/client.js",
+    "mode": "native",
+    "prefix": "dbplus",
+    "screens": [
+      { "id": "main", "area": "server", "path": "database-tools", "permission": ["database.read"], "when": { "runtime": true }, "nav": { "label": "Database tools", "icon": "table-properties", "order": 42 } }
+    ]
+  }
+}

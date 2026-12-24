@@ -1,0 +1,5 @@
+{ "version": 1,
+  "kinds": [
+    { "id": "task_done", "group": "servers", "for": ["person"], "on": true, "mail": false },
+    { "id": "task_failed", "group": "servers", "for": ["person"], "on": true, "mail": false }
+  ] }

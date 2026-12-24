@@ -1,0 +1,21 @@
+// node tests/scan.test.mjs: what the page says about a chosen file before it is imported.
+import { gzipSync } from 'node:zlib';
+import { scan, look } from '../src/scan.ts';
+const show = (s) => Object.fromEntries(Object.entries(s).map(([k, v]) => [k, v instanceof Set ? [...v].join() : v]));
+const t = (name, text, want) => { const got = JSON.stringify(show(scan(text))); const w = JSON.stringify({ replaces: '', deletes: '', builds: '', writes: '', hidden: false, part: false, ...want }); console.log(got === w ? 'ok   ' : 'WRONG', name, got === w ? '' : `\n  ${got}\n  ${w}`); };
+t('dump', "-- x; DROP TABLE a;\nDROP TABLE IF EXISTS `a`;\n/*!40101 SET x=1 */;\nCREATE TABLE `a` (`id` int);\nINSERT INTO `a` VALUES (1,'; DROP TABLE b; \\' ''');", { replaces: 'a', writes: 'a' });
+t('no drop', 'CREATE TABLE `my table` (x int); insert ignore into `my table` values (1)', { builds: 'my table', writes: 'my table' });
+t('if not exists', 'CREATE TABLE IF NOT EXISTS s.p (x int);REPLACE INTO p VALUES (1)', { writes: 'p' });
+t('versioned', '/*!50001 DROP VIEW IF EXISTS `v`*/;\n/*!50001 CREATE ALGORITHM=UNDEFINED */\n/*!50013 DEFINER=`a`@`%` SQL SECURITY DEFINER */\n/*!50001 VIEW `v` AS select 1 */;', { replaces: 'v' });
+t('procedures', "DELIMITER ;;\nCREATE PROCEDURE p() BEGIN INSERT INTO x VALUES (1); DELETE FROM y; END;;\nDELIMITER ;\nTRUNCATE z;", { deletes: 'z' });
+t('dollars', "DELIMITER $$\nCREATE TRIGGER t BEFORE INSERT ON a FOR EACH ROW BEGIN SET NEW.x = 1; END$$\nDELIMITER ;\nDELETE FROM q WHERE 1;", { deletes: 'q' });
+t('several', 'DROP TABLE a, `b`, c.d; CREATE OR REPLACE TABLE k (x int); CALL f();', { deletes: 'a,b,d', replaces: 'k', hidden: true });
+t('hash', "# DROP TABLE a;\n/* DROP TABLE b; */ UPDATE c SET x = 'DELIMITER //';", { writes: 'c' });
+t('back tick', 'DROP TABLE `we``ird`;', { deletes: 'we`ird' });
+t('nothing', 'SELECT 1', {});
+t('columns', 'CREATE TABLE a (`view` int, `table` int);', { builds: 'a' });
+const big = 'INSERT INTO `a` VALUES ' + "(1,'xx\\'x;'),".repeat(2_000_000) + "(1,'');";
+let at = performance.now(); scan(big); console.log(big.length, 'letters', Math.round(performance.now() - at), 'ms');
+const file = new File([gzipSync('DROP TABLE a;')], 'a.sql.gz'); console.log(show(await look(file, new AbortController().signal)));
+console.log(await look(new File([new Uint8Array([0x1f, 0x8b, 1, 2, 3])], 'x.gz'), new AbortController().signal));
+const long = await look(new File([big, big], 'x.sql'), new AbortController().signal); console.log(long.part);

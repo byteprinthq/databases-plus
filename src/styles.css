@@ -1,0 +1,1010 @@
+/* Your classes start with dbplus: so they never touch the panel's. The colours are the panel's, so every theme fits. */
+@import 'tailwindcss/theme.css' layer(theme) prefix(dbplus);
+@import 'tailwindcss/utilities.css' layer(utilities) prefix(dbplus);
+@import '@pterodactyl/sdk/theme.css';
+@source './**/*.{ts,tsx}';
+
+/* The theme's own quiet colour is too pale to read on its cards: at least 4.5 to 1 is wanted. */
+.dbplus-root,
+.dbplus-entry,
+[data-ui='dialog']:has(.dbplus-dialog) {
+    --dbplus-quiet: color-mix(in oklab, var(--muted-foreground) 25%, var(--foreground));
+    scrollbar-color: color-mix(in oklab, var(--foreground) 35%, transparent) transparent;
+}
+[data-ui='dialog']:has(.dbplus-dialog) [data-part='close'] button {
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+    border-color: transparent;
+    background: none;
+    color: var(--dbplus-quiet);
+}
+[data-ui='dialog']:has(.dbplus-dialog) [data-part='close'] button:hover {
+    color: var(--foreground);
+}
+.dbplus-dialog:focus {
+    outline: none;
+}
+.dbplus-page {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+button.dbplus-open,
+button.dbplus-act,
+.dbplus-root button,
+.dbplus-root a,
+.dbplus-form button,
+.dbplus-form label,
+.dbplus-root label,
+.dbplus-entry a {
+    text-transform: none;
+    letter-spacing: normal;
+}
+/* The panel always reads from left to right; the page and the dialogs of a language that does not say so themselves. */
+[data-ui='dialog']:has(.dbplus-dialog[dir='rtl']),
+.dbplus-root[dir='rtl'],
+.dbplus-entry[dir='rtl'] {
+    direction: rtl;
+    text-align: right;
+}
+[data-ui='dialog']:has(.dbplus-dialog[dir='rtl']) :is([data-part='content'], [data-part='heading'], [data-part='title'], .dbplus-dialog) {
+    text-align: right;
+}
+[data-ui='dialog']:has(.dbplus-dialog[dir='rtl']) [data-part='title'] {
+    padding-inline: 0 40px;
+}
+[data-ui='dialog']:has(.dbplus-dialog[dir='rtl']) [data-part='close'] {
+    right: auto;
+    left: 0;
+}
+:is(.dbplus-root, .dbplus-dialog)[dir='rtl'] [data-ui='select'][data-part='trigger'] {
+    right: auto;
+    left: 0;
+}
+:is(.dbplus-root, .dbplus-dialog)[dir='rtl'] [data-ui='select'][data-part='input'] {
+    padding-inline: 0.75rem 2.5rem;
+}
+.dbplus-loading {
+    display: flex;
+    justify-content: center;
+    padding-block: 48px;
+}
+.dbplus-heading {
+    min-width: 0;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+.dbplus-heading-small {
+    margin-bottom: 8px;
+    font-size: 15px;
+    font-weight: 600;
+}
+.dbplus-nothing-text {
+    color: var(--dbplus-quiet);
+}
+.dbplus-help {
+    max-width: 75ch;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--dbplus-quiet);
+}
+.dbplus-size,
+.dbplus-null {
+    font-size: 12px;
+    color: var(--dbplus-quiet);
+}
+.dbplus-null {
+    font-style: italic;
+}
+.dbplus-code,
+.dbplus-form [data-code] {
+    font-family: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
+    font-size: 13px;
+}
+.dbplus-password {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+.dbplus-password input {
+    flex: 1;
+    min-width: 0;
+}
+.dbplus-place {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 16px;
+    font-size: 14px;
+}
+.dbplus-place dt {
+    color: var(--dbplus-quiet);
+}
+.dbplus-place dd {
+    overflow-wrap: anywhere;
+    text-align: start;
+}
+.dbplus-dialog[dir='rtl'] .dbplus-place dd {
+    text-align: right;
+}
+.dbplus-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+    font-size: 14px;
+    cursor: pointer;
+}
+.dbplus-dot {
+    flex-shrink: 0;
+    width: 8px;
+    height: 8px;
+    margin-top: 7px;
+    border-radius: 4px;
+    background: var(--muted-foreground);
+}
+.dbplus-entry {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    margin-top: 24px;
+}
+.dbplus-entry p {
+    flex: 1 1 260px;
+    max-width: 70ch;
+    font-size: 14px;
+    color: var(--dbplus-quiet);
+}
+.dbplus-which {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    font-size: 14px;
+}
+.dbplus-which-one {
+    flex: 0 1 320px;
+    min-width: 200px;
+}
+
+/* The parts of the page. What is open has an edge in the accent colour. */
+.dbplus-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 4px;
+    border-bottom: 1px solid var(--border);
+}
+.dbplus-tab,
+.dbplus-look {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 14px;
+    white-space: nowrap;
+    text-decoration: none;
+    color: var(--dbplus-quiet);
+    transition: color 140ms ease-out;
+}
+.dbplus-look {
+    min-height: 40px;
+    padding-inline: 10px;
+    font-size: 14px;
+}
+.dbplus-tab:hover,
+.dbplus-tab[data-now],
+.dbplus-look:hover,
+.dbplus-look[data-now] {
+    color: var(--foreground);
+}
+.dbplus-tab::after,
+.dbplus-look::after {
+    content: '';
+    position: absolute;
+    inset-inline: 10px;
+    bottom: 0;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--primary);
+    opacity: 0;
+    transform: scaleX(0.4);
+    transition: opacity 160ms ease-out, transform 160ms ease-out;
+}
+.dbplus-look::after {
+    height: 2px;
+}
+.dbplus-tab[data-now]::after,
+.dbplus-look[data-now]::after {
+    opacity: 1;
+    transform: none;
+}
+
+/* Words that act, without a button's body, and small buttons with a sign. */
+.dbplus-quiet {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    font-size: 14px;
+    color: var(--foreground);
+    text-decoration: underline;
+    text-decoration-color: var(--border);
+    text-underline-offset: 4px;
+    cursor: pointer;
+    transition: text-decoration-color 140ms ease-out, opacity 140ms ease-out;
+}
+.dbplus-quiet:hover {
+    text-decoration-color: currentColor;
+}
+.dbplus-quiet:active {
+    opacity: 0.7;
+}
+.dbplus-plain,
+.dbplus-back {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    color: var(--dbplus-quiet);
+    cursor: pointer;
+    transition: color 140ms ease-out, transform 140ms ease-out, opacity 140ms ease-out;
+}
+.dbplus-plain:hover:not(:disabled) {
+    color: var(--foreground);
+}
+.dbplus-plain:active:not(:disabled) {
+    transform: scale(0.92);
+}
+.dbplus-plain:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+/* Tables on one side, the open one on the other */
+.dbplus-split {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    align-items: start;
+    gap: 24px;
+}
+.dbplus-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+}
+.dbplus-list ul {
+    max-height: 70vh;
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+.dbplus-table {
+    display: block;
+    padding: 8px 12px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    text-decoration: none;
+    color: var(--foreground);
+    transition: background-color 120ms ease-out, border-color 140ms ease-out;
+}
+.dbplus-table:hover {
+    background: color-mix(in srgb, var(--foreground) 7%, transparent);
+}
+.dbplus-table[data-now] {
+    border-color: var(--primary);
+}
+.dbplus-table-name {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+.dbplus-table-about,
+.dbplus-sum {
+    font-size: 12px;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+    color: var(--dbplus-quiet);
+}
+.dbplus-sum {
+    padding-inline: 12px;
+}
+.dbplus-shown {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+}
+.dbplus-shown-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+}
+.dbplus-looks {
+    display: flex;
+    margin-inline-start: auto;
+}
+.dbplus-back {
+    display: none;
+}
+.dbplus-pick {
+    padding: 40px 16px;
+    text-align: center;
+    font-size: 14px;
+    color: var(--dbplus-quiet);
+}
+.dbplus-search {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+.dbplus-search-text {
+    flex: 1 1 180px;
+    width: auto;
+    min-width: 0;
+}
+.dbplus-search-column,
+.dbplus-search-how {
+    flex: 0 1 170px;
+    min-width: 130px;
+}
+
+/* Rows */
+.dbplus-grid {
+    max-height: 72vh;
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--card-foreground);
+    scrollbar-width: thin;
+    transition: opacity 160ms ease-out;
+}
+.dbplus-grid[data-waits] {
+    opacity: 0.55;
+}
+.dbplus-grid table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+}
+.dbplus-grid th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    background: var(--card);
+    text-align: start;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.dbplus-grid th:has(button) {
+    padding: 0;
+}
+.dbplus-grid th button {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    width: 100%;
+    min-height: 40px;
+    padding-inline: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.dbplus-grid th button:hover {
+    color: var(--primary);
+}
+.dbplus-grid td {
+    max-width: 320px;
+    overflow: hidden;
+    padding: 9px 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.dbplus-grid tr + tr td {
+    border-top: 1px solid var(--border);
+}
+.dbplus-grid [data-end] {
+    text-align: end;
+}
+.dbplus-grid th[data-end] button {
+    justify-content: flex-end;
+}
+.dbplus-grid tr[data-opens] {
+    cursor: pointer;
+    transition: background-color 120ms ease-out;
+}
+.dbplus-grid tr[data-opens]:hover {
+    background: color-mix(in srgb, var(--foreground) 7%, transparent);
+}
+.dbplus-row-open {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+.dbplus-pages {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}
+.dbplus-pages-sum {
+    flex: 1 1 0;
+    min-width: 0;
+    color: var(--dbplus-quiet);
+}
+.dbplus-per {
+    width: 130px;
+}
+
+/* One row, and the other dialogs */
+.dbplus-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+.dbplus-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+.dbplus-field-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 10px;
+}
+.dbplus-field-name {
+    font-size: 14px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+.dbplus-field-type {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+    color: var(--dbplus-quiet);
+}
+.dbplus-field-null {
+    align-self: center;
+    min-height: 32px;
+    margin-inline-start: auto;
+    font-size: 13px;
+}
+.dbplus-fixed {
+    max-height: 220px;
+    overflow: auto;
+    font-size: 14px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.dbplus-fixed .dbplus-help {
+    display: block;
+    margin-top: 6px;
+}
+.dbplus-delete {
+    margin-inline-end: auto;
+}
+.dbplus-ask {
+    overflow-wrap: anywhere;
+}
+.dbplus-changes {
+    display: flex;
+    flex-direction: column;
+    max-height: 40vh;
+    margin-bottom: 12px;
+    overflow-y: auto;
+}
+.dbplus-changes li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    padding-block: 8px;
+    overflow-wrap: anywhere;
+}
+.dbplus-changes li + li {
+    border-top: 1px solid var(--border);
+}
+.dbplus-changes strong {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--destructive);
+}
+
+/* What was, and what will be */
+.dbplus-review > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 4px 16px;
+    padding-block: 12px;
+}
+.dbplus-review > div + div {
+    border-top: 1px solid var(--border);
+}
+.dbplus-review dt {
+    grid-column: 1 / -1;
+}
+.dbplus-review dd {
+    max-height: 200px;
+    overflow: auto;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}
+.dbplus-review .dbplus-help {
+    display: block;
+    font-size: 13px;
+}
+.dbplus-said {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.dbplus-free {
+    align-self: flex-start;
+}
+.dbplus-says {
+    font-size: 14px;
+}
+.dbplus-field[data-wrong] {
+    padding-inline-start: 12px;
+    border-inline-start: 3px solid var(--destructive);
+}
+
+/* What went wrong */
+.dbplus-refused,
+.dbplus-refused-in {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.dbplus-root[dir='rtl'] .dbplus-refused-in,
+.dbplus-dialog[dir='rtl'] .dbplus-refused-in {
+    margin-inline-start: 12px;
+}
+.dbplus-refused:has(.dbplus-refused-in) {
+    align-items: stretch;
+}
+.dbplus-problem-in {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+.dbplus-details {
+    max-width: 100%;
+    font-size: 14px;
+}
+.dbplus-details summary {
+    min-height: 32px;
+    line-height: 32px;
+    cursor: pointer;
+}
+.dbplus-details p {
+    max-height: 200px;
+    overflow: auto;
+    text-align: left;
+    white-space: pre-wrap;
+}
+.dbplus-finds {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+.dbplus-finds [data-weight] {
+    font-weight: 500;
+}
+
+/* Structure */
+.dbplus-structure {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+.dbplus-columns li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr);
+    gap: 4px 16px;
+    align-items: baseline;
+    padding-block: 10px;
+    border-bottom: 1px solid var(--border);
+}
+.dbplus-column-name {
+    font-size: 14px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+.dbplus-column-type {
+    overflow-wrap: anywhere;
+}
+.dbplus-column-marks {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+    min-width: 0;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+    color: var(--dbplus-quiet);
+}
+.dbplus-plain-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 8px;
+    padding-block: 6px;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+.dbplus-plain-list .dbplus-quiet {
+    min-height: 32px;
+}
+.dbplus-made {
+    max-height: 360px;
+    overflow: auto;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--card);
+    font-size: 13px;
+    line-height: 1.55;
+    text-align: left;
+    scrollbar-width: thin;
+}
+
+/* Own SQL */
+.dbplus-asking,
+.dbplus-answers {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+}
+.dbplus-answers:empty {
+    display: none;
+}
+.dbplus-editor {
+    min-height: 150px;
+    resize: vertical;
+    font-family: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
+    font-size: 14px;
+    line-height: 1.55;
+}
+.dbplus-write-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 10px;
+}
+.dbplus-answer {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+.dbplus-answer-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.dbplus-answer-sum {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 12px;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}
+.dbplus-past-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+.dbplus-again {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    min-height: 40px;
+    padding-block: 9px;
+    text-align: start;
+    cursor: pointer;
+    transition: opacity 140ms ease-out;
+}
+.dbplus-again:active {
+    opacity: 0.6;
+}
+.dbplus-past li + li {
+    border-top: 1px solid var(--border);
+}
+.dbplus-again bdi {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.dbplus-again:hover bdi {
+    text-decoration: underline;
+    text-decoration-color: var(--primary);
+    text-underline-offset: 4px;
+}
+.dbplus-again time {
+    flex-shrink: 0;
+    font-size: 12px;
+    color: var(--dbplus-quiet);
+}
+
+/* Import, export, copy, empty */
+.dbplus-both {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+.dbplus-box {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--card-foreground);
+}
+.dbplus-box .dbplus-heading + .dbplus-help {
+    margin-top: -8px;
+}
+.dbplus-drop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 116px;
+    padding: 16px;
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    text-align: center;
+    font-size: 14px;
+    cursor: pointer;
+    transition: border-color 140ms ease-out;
+}
+.dbplus-drop:hover,
+.dbplus-drop[data-over],
+.dbplus-drop:focus-within {
+    border-color: var(--primary);
+}
+.dbplus-drop-name {
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+.dbplus-choices {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 14px;
+}
+.dbplus-picks {
+    max-height: 260px;
+    overflow-y: auto;
+    padding: 4px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    scrollbar-width: thin;
+}
+.dbplus-picks .dbplus-check {
+    display: flex;
+    overflow-wrap: anywhere;
+}
+.dbplus-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+}
+.dbplus-box .dbplus-foot {
+    margin-top: auto;
+}
+.dbplus-over {
+    grid-column: 1 / -1;
+}
+.dbplus-line {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding-block: 12px;
+}
+.dbplus-line + .dbplus-line {
+    border-top: 1px solid var(--border);
+}
+.dbplus-line[data-status='done'] .dbplus-dot {
+    background: var(--success);
+}
+.dbplus-line[data-status='failed'] .dbplus-dot {
+    background: var(--destructive);
+}
+.dbplus-line-text {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.dbplus-line-trouble {
+    margin-top: 4px;
+    font-size: 14px;
+    white-space: pre-wrap;
+}
+.dbplus-going {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.dbplus-going-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 40px;
+}
+.dbplus-going-line p {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.dbplus-percent {
+    font-variant-numeric: tabular-nums;
+    color: var(--dbplus-quiet);
+}
+
+.dbplus-page a:focus-visible,
+.dbplus-page button:focus-visible,
+.dbplus-page [tabindex='0']:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+}
+.dbplus-rise {
+    animation: dbplus-rise 180ms ease-out;
+}
+@keyframes dbplus-rise {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+}
+
+@media (max-width: 900px) {
+    .dbplus-split {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .dbplus-split[data-open] .dbplus-list,
+    .dbplus-split:not([data-open]) .dbplus-shown {
+        display: none;
+    }
+    .dbplus-list ul {
+        max-height: none;
+    }
+    .dbplus-back {
+        display: inline-flex;
+        margin-inline-start: -10px;
+    }
+    .dbplus-both {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+/* On a phone every row is a block of its own: the name of the column, then its value. */
+@media (max-width: 640px) {
+    .dbplus-tabs {
+        column-gap: 0;
+    }
+    .dbplus-tab {
+        padding-inline: 9px;
+        font-size: 14px;
+    }
+    .dbplus-tab::after {
+        inset-inline: 6px;
+    }
+    .dbplus-details summary {
+        min-height: 40px;
+        line-height: 40px;
+    }
+    .dbplus-grid {
+        max-height: none;
+        overflow: visible;
+        border: 0;
+        background: none;
+    }
+    .dbplus-grid table,
+    .dbplus-grid tbody {
+        display: block;
+    }
+    .dbplus-grid thead {
+        display: none;
+    }
+    .dbplus-grid tr {
+        display: block;
+        padding: 8px 14px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--card);
+    }
+    .dbplus-grid tr + tr {
+        margin-top: 10px;
+    }
+    .dbplus-grid td,
+    .dbplus-grid [data-end] {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+        gap: 12px;
+        max-width: none;
+        padding: 5px 0;
+        border: 0 !important;
+        text-align: start;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+    .dbplus-grid td::before {
+        content: attr(data-label);
+        color: var(--dbplus-quiet);
+    }
+    .dbplus-row-open {
+        text-align: start;
+    }
+    .dbplus-columns li {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .dbplus-column-marks {
+        grid-column: 1 / -1;
+    }
+    .dbplus-write-foot {
+        flex-wrap: wrap;
+    }
+    .dbplus-line {
+        flex-wrap: wrap;
+    }
+    .dbplus-line-text {
+        flex-basis: calc(100% - 72px);
+    }
+    .dbplus-download {
+        order: 1;
+        margin-inline-start: 20px;
+    }
+    .dbplus-per {
+        width: 112px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .dbplus-again,
+    .dbplus-back,
+    .dbplus-drop,
+    .dbplus-grid,
+    .dbplus-grid tr[data-opens],
+    .dbplus-look,
+    .dbplus-look::after,
+    .dbplus-plain,
+    .dbplus-quiet,
+    .dbplus-rise,
+    .dbplus-tab,
+    .dbplus-tab::after,
+    .dbplus-table {
+        animation: none;
+        transition: none;
+    }
+}

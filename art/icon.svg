@@ -1,9 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <path d="M56 346v64a170 56 0 0 0 340 0v-64z" fill="#1d6f86"/>
-  <ellipse cx="226" cy="346" rx="170" ry="56" fill="#2f93ab"/>
-  <path d="M128 232v64a170 56 0 0 0 340 0v-64z" fill="#f0a13a"/>
-  <ellipse cx="298" cy="232" rx="170" ry="56" fill="#ffc76b"/>
-  <path d="M56 118v64a170 56 0 0 0 340 0v-64z" fill="#1d6f86"/>
-  <ellipse cx="226" cy="118" rx="170" ry="56" fill="#5cc3d6"/>
-  <path d="M330 318q62-6 104-30" fill="none" stroke="#7a4a0c" stroke-width="20" stroke-linecap="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none"><mask id="d1"><rect width="128" height="128" fill="#fff"/><path d="M10 54V58C10 82 118 82 118 58V54V20H10Z" fill="#000"/></mask><g mask="url(#d1)"><path d="M16 82V100C16 122 112 122 112 100V82Z" fill="#575199"/><ellipse cx="64" cy="82" rx="48" ry="16" fill="#575199"/></g><mask id="d2"><rect width="128" height="128" fill="#fff"/><path d="M10 24V30C10 54 118 54 118 30V24V0H10Z" fill="#000"/></mask><g mask="url(#d2)"><path d="M16 54V72C16 94 112 94 112 72V54Z" fill="#8E87E0"/><ellipse cx="64" cy="54" rx="48" ry="16" fill="#8E87E0"/></g><path d="M16 24V42C16 64 112 64 112 42V24Z" fill="#F2AB62"/><ellipse cx="64" cy="24" rx="48" ry="16" fill="#FFD8AE"/></svg>

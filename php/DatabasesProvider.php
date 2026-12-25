@@ -26,9 +26,14 @@ final class DatabasesProvider extends ExtensionProvider
         $this->registerSettings(new ExtensionSettingsDefinition($this->settings(), Rules::form()));
         $say = fn (string $key): string => (string) trans("ext-databases-plus::settings.$key");
         $this->registerPermissions($say('rights'), array_combine(Rules::RIGHTS, array_map(fn (string $right): string => $say("right_$right"), Rules::RIGHTS)));
-        $this->registerApiRoutes();
+        // Only for our own addresses: routes nobody asks for make every page of the panel slower.
+        if (OwnRoutes::needed($this->id())) {
+            $this->registerApiRoutes();
+        }
         // Asked by the script next to phpMyAdmin, not by a browser. It has no session: its key and a ticket are what counts.
-        $this->registerWebRoutes($this->extensionPath('routes', 'signon.php'));
+        if (OwnRoutes::needed($this->id())) {
+            $this->registerWebRoutes($this->extensionPath('routes', 'signon.php'));
+        }
         $this->registerCommands([CleanCommand::class, ReviveCommand::class]);
         $this->registerSchedule(function (Schedule $schedule): void {
             $schedule->command('databases-plus:clean')->hourly()->withoutOverlapping(30)->runInBackground();

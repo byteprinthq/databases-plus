@@ -772,7 +772,10 @@ button.dbplus-act,
     background: var(--card);
     color: var(--card-foreground);
 }
-.dbplus-box .dbplus-heading + .dbplus-help {
+li.dbplus-box .dbplus-heading + .dbplus-help {
+    margin-top: 2px;
+}
+.dbplus-box > .dbplus-heading + .dbplus-help {
     margin-top: -8px;
 }
 .dbplus-drop {
@@ -890,6 +893,390 @@ button.dbplus-act,
     }
 }
 
+.dbplus-bad {
+    color: var(--destructive);
+}
+.dbplus-mono {
+    font-family: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
+    font-size: 13px;
+}
+.dbplus-below {
+    margin-top: 6px;
+}
+.dbplus-aside {
+    margin-inline-end: auto;
+}
+.dbplus-form {
+    min-width: 0;
+}
+.dbplus-kinds {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+}
+.dbplus-kinds p {
+    flex: none;
+}
+.dbplus-entry-way {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+}
+.dbplus-entry-way p,
+.dbplus-kinds-head p {
+    flex: 1 1 260px;
+}
+.dbplus-kinds-panel {
+    margin-top: 12px;
+}
+/* One button for every kind: the panel's own, which only makes MySQL, and its line that only counts those. Without ours they are there as always. */
+body:has(.dbplus-make) div:not([data-ui]):has(> div > button:not(.dbplus-make) [data-ui='new-button']),
+body:has(.dbplus-make) [data-ui='empty'] button:has([data-ui='new-button']) {
+    display: none;
+}
+.dbplus-list-way {
+    margin-block: -8px 16px;
+    font-size: 14px;
+}
+.dbplus-list-way a {
+    color: var(--dbplus-quiet);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.dbplus-kinds-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+}
+.dbplus-kinds-list > li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 24px;
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--card-foreground);
+}
+.dbplus-kinds-list > li + li {
+    margin-top: 8px;
+}
+.dbplus-kinds-name {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.dbplus-kinds-acts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 18px;
+}
+.dbplus-ways {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.dbplus-ways > button {
+    align-self: flex-start;
+}
+.dbplus-ways-name {
+    font-size: 14px;
+    color: var(--dbplus-quiet);
+}
+.dbplus-ways-text {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+}
+.dbplus-ways-text code {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
+    font-size: 13px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    text-align: left;
+}
+.dbplus-search-sort {
+    flex: 0 1 200px;
+    min-width: 130px;
+}
+.dbplus-documents > li > * {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    width: 100%;
+    padding: 11px 4px;
+    font-size: 14px;
+    text-align: start;
+}
+.dbplus-documents > li + li,
+.dbplus-keys > li + li,
+.dbplus-items > li + li,
+.dbplus-kept-one + .dbplus-kept-one {
+    border-top: 1px solid var(--border);
+}
+.dbplus-documents button,
+.dbplus-keys button,
+.dbplus-items button {
+    cursor: pointer;
+}
+.dbplus-documents button:hover .dbplus-pair-name,
+.dbplus-keys button:hover .dbplus-keys-name {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+.dbplus-documents,
+.dbplus-keys {
+    transition: opacity 140ms ease-out;
+}
+.dbplus-documents[data-waits],
+.dbplus-keys[data-waits] {
+    opacity: 0.6;
+}
+.dbplus-pair {
+    display: inline-flex;
+    gap: 7px;
+    max-width: 100%;
+    min-width: 0;
+}
+.dbplus-pair > :last-child {
+    overflow: hidden;
+    max-width: 34ch;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.dbplus-pair-name {
+    flex-shrink: 0;
+    max-width: 24ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--dbplus-quiet);
+}
+.dbplus-looks-first {
+    align-self: flex-start;
+}
+.dbplus-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.dbplus-pairing {
+    display: grid;
+    grid-template-columns: minmax(90px, 1fr) minmax(160px, 0.9fr) minmax(0, 1.7fr) 40px;
+    align-items: center;
+    gap: 8px;
+}
+.dbplus-pair-value textarea {
+    display: block;
+}
+.dbplus-pairing[data-tall] {
+    align-items: start;
+}
+.dbplus-keys > li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.dbplus-keys > li > button {
+    display: grid;
+    flex: 1 1 0;
+    grid-template-columns: minmax(0, 1fr) 150px 90px 80px;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    min-height: 44px;
+    text-align: start;
+}
+.dbplus-keys-name {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+:is(.dbplus-root, .dbplus-dialog)[dir='rtl'] :is(.dbplus-keys-name, .dbplus-pairing input[dir='ltr']) {
+    text-align: right;
+}
+.dbplus-key-about {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 18px;
+    font-size: 14px;
+    color: var(--dbplus-quiet);
+}
+.dbplus-key-acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin-inline-start: auto;
+}
+.dbplus-items > li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.dbplus-items > li > :first-child {
+    display: flex;
+    flex: 1 1 0;
+    gap: 14px;
+    min-width: 0;
+    min-height: 40px;
+    padding-block: 9px;
+    font-size: 14px;
+    text-align: start;
+    overflow-wrap: anywhere;
+}
+.dbplus-which {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+}
+.dbplus-which-one {
+    min-width: 200px;
+}
+.dbplus-told {
+    margin-top: 6px;
+    font-family: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
+    font-size: 13px;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+.dbplus-told ol {
+    padding-inline-start: 22px;
+    list-style: decimal;
+}
+.dbplus-kept-one {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+.dbplus-kept-one .dbplus-again {
+    flex: 1 1 0;
+    min-width: 0;
+}
+.dbplus-state {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+.dbplus-numbers {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 16px;
+}
+.dbplus-number {
+    gap: 4px;
+}
+.dbplus-number h2 {
+    font-size: 14px;
+    color: var(--dbplus-quiet);
+}
+.dbplus-number > p[dir] {
+    font-size: 24px;
+    font-weight: 600;
+}
+.dbplus-root[dir='rtl'] .dbplus-number > p[dir] {
+    text-align: right;
+}
+.dbplus-chart {
+    margin-top: 8px;
+}
+.dbplus-chart svg {
+    display: block;
+    width: 100%;
+    height: 72px;
+    touch-action: pan-y;
+}
+.dbplus-chart path {
+    fill: none;
+    stroke: var(--primary);
+    stroke-width: 2;
+    stroke-linejoin: round;
+}
+.dbplus-chart line {
+    stroke: var(--border);
+    vector-effect: non-scaling-stroke;
+}
+.dbplus-chart .dbplus-chart-at {
+    stroke: var(--foreground);
+}
+.dbplus-chart figcaption {
+    display: flex;
+    justify-content: space-between;
+    min-height: 20px;
+    margin-top: 4px;
+    font-size: 13px;
+    color: var(--dbplus-quiet);
+}
+.dbplus-fetch {
+    grid-column: 1 / -1;
+}
+.dbplus-fetch .dbplus-choices {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+}
+.dbplus-still {
+    margin-bottom: 20px;
+}
+.dbplus-hosts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+    gap: 16px;
+}
+.dbplus-host-sum {
+    font-size: 14px;
+    color: var(--dbplus-quiet);
+}
+.dbplus-checked {
+    padding-block: 0;
+}
+.dbplus-hosts .dbplus-kinds-acts {
+    margin-top: auto;
+}
+.dbplus-bases {
+    max-height: 50vh;
+    overflow-y: auto;
+}
+@media (max-width: 640px) {
+    .dbplus-keys > li > button {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 0 12px;
+        padding-block: 8px;
+    }
+    .dbplus-keys-name {
+        grid-column: 1 / -1;
+    }
+    .dbplus-keys > li > button > :last-child {
+        display: none;
+    }
+    .dbplus-pairing {
+        grid-template-columns: minmax(0, 0.65fr) minmax(0, 1fr) 40px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--border);
+    }
+    .dbplus-pair-value {
+        grid-column: 1 / 3;
+        grid-row: 2;
+    }
+    .dbplus-pair-take {
+        grid-column: 3;
+        grid-row: 1;
+    }
+    .dbplus-search-sort {
+        flex: 1 1 100%;
+    }
+}
 @media (max-width: 900px) {
     .dbplus-split {
         grid-template-columns: minmax(0, 1fr);
@@ -991,6 +1378,8 @@ button.dbplus-act,
     }
 }
 @media (prefers-reduced-motion: reduce) {
+    .dbplus-documents,
+    .dbplus-keys,
     .dbplus-again,
     .dbplus-back,
     .dbplus-drop,

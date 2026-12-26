@@ -11,6 +11,18 @@
             "type": "switch",
             "default": true
         },
+        "postgres": {
+            "type": "switch",
+            "default": true
+        },
+        "mongo": {
+            "type": "switch",
+            "default": true
+        },
+        "redis": {
+            "type": "switch",
+            "default": true
+        },
         "import_size": {
             "type": "number",
             "min": 0,

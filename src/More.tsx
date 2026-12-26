@@ -1,6 +1,7 @@
-import { Button, ButtonStyle, Checkbox, Dialog, http, Input, Label, PanelLink, queryClient, Select, toast, useCurrentServerRequired } from '@pterodactyl/sdk';
+import { Button, ButtonStyle, Checkbox, http, Label, PanelLink, queryClient, Select, toast, useCurrentServerRequired } from '@pterodactyl/sdk';
 import { useState } from 'react';
 import { address, why, type About, type Base } from './api';
+import Sure from './Sure';
 import { useWords } from './words';
 
 export default function More({ base, about, working }: { base: Base; about: About; working: boolean }) {
@@ -35,7 +36,7 @@ const useBegin = (base: Base) => {
 function Copy({ base, about, working }: { base: Base; about: About; working: boolean }) {
     const { identifier } = useCurrentServerRequired().attributes;
     const { t } = useWords();
-    const others = about.databases.filter((one) => one.on && one.id !== base.id);
+    const others = about.databases.filter((one) => one.on && one.id !== base.id && one.kind === base.kind);
     const [to, setTo] = useState('');
     const [first, setFirst] = useState(false);
     const [asks, setAsks] = useState(false);
@@ -93,41 +94,5 @@ function Emptying({ base, working }: { base: Base; working: boolean }) {
             </div>
             {asks && <Sure title={t('empty_sure', { name: base.name })} text={t('empty_sure_text')} name={base.name} action={t('empty')} waits={waits} onClose={() => setAsks(false)} onSure={(name) => void begin('empty', { name }).then((began) => began && setAsks(false))} />}
         </section>
-    );
-}
-
-/** The question before something final. With a name it has to be typed. */
-function Sure({ title, text, name, action, waits, onClose, onSure }: { title: string; text: string; name: string | null; action: string; waits: boolean; onClose: () => void; onSure: (typed: string | null) => void }) {
-    const { t, dir } = useWords();
-    const [typed, setTyped] = useState('');
-    return (
-        <Dialog open onClose={waits ? () => {} : onClose} title={title}>
-            <div dir={dir} className='dbplus-dialog'>
-                <form
-                    id='dbplus-sure'
-                    className='dbplus-form'
-                    onSubmit={(event) => {
-                        event.preventDefault();
-                        if (!waits && (name === null || typed === name)) onSure(name === null ? null : typed);
-                    }}
-                >
-                    <p>{text}</p>
-                    {name !== null && (
-                        <div>
-                            <Label htmlFor='dbplus-name'>{t('type_name', { name })}</Label>
-                            <Input id='dbplus-name' dir='ltr' autoFocus autoComplete='off' autoCapitalize='off' spellCheck={false} value={typed} onChange={(event) => setTyped(event.target.value)} />
-                        </div>
-                    )}
-                </form>
-            </div>
-            <Dialog.Footer>
-                <Button className='dbplus-act' type='button' color='grey' isSecondary disabled={waits} onClick={onClose}>
-                    {t('cancel')}
-                </Button>
-                <Button className='dbplus-act' type='submit' form='dbplus-sure' color={name === null ? 'primary' : 'red'} isLoading={waits} disabled={name !== null && typed !== name}>
-                    {action}
-                </Button>
-            </Dialog.Footer>
-        </Dialog>
     );
 }

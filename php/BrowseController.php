@@ -7,8 +7,6 @@ namespace Databases;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use Pterodactyl\Facades\Hashids;
-use Pterodactyl\Models\Database;
 use Pterodactyl\Models\Server;
 use Throwable;
 
@@ -17,10 +15,19 @@ final class BrowseController extends Controller
     public function about(Request $request, Server $server): JsonResponse
     {
         abort_unless($request->user()->can('database.read', $server), 403, Rules::say('not_allowed'));
-        $bases = Database::query()->with('host')->where('server_id', $server->id)->orderBy('database')->get();
+        $bases = Base::all($server);
+        $user = $request->user();
+        $makes = $user->can('database.create', $server) && Allowed::open($server);
 
         return new JsonResponse([
-            'databases' => $bases->map(fn (Database $base): array => ['id' => Hashids::encode($base->id), 'name' => $base->database, 'on' => Rules::covers($base->host)])->all(),
+            'databases' => array_map(fn (Base $base): array => ['id' => $base->id, 'name' => $base->name, 'kind' => $base->kind, 'on' => $base->covered(), 'home' => $base->home === $server->id], $bases),
+            // What can be made here besides the kind of the panel, and how many places are taken.
+            'kinds' => $makes ? Host::kinds($server) : [],
+            // Whether one of the panel's own kind can be made as well: our page then offers all kinds behind one button.
+            'panel' => $user->can('database.create', $server) && Host::panelHas($server),
+            'used' => Making::count($server),
+            'limit' => (int) $server->database_limit,
+            'may' => ['make' => $makes, 'renew' => $user->can('database.update', $server), 'remove' => $user->can('database.delete', $server), 'secret' => $user->can('database.view_password', $server)],
             'parts' => Rules::parts($request->user(), $server),
             // The panel's own right to set a new password, for when a database no longer lets us in.
             'rotate' => $request->user()->can('database.update', $server),
@@ -34,7 +41,12 @@ final class BrowseController extends Controller
     {
         $found = Rules::need($request, $server, $base, 'see');
         try {
-            $link = Link::look($found);
+            if ($found->kind === 'postgres') {
+                $wire = Postgres\Look::only($found);
+
+                return new JsonResponse(['tables' => Postgres\Table::all($wire), 'maria' => false, 'version' => explode(' ', $wire->settings['server_version'] ?? '')[0]]);
+            }
+            $link = Link::look($found->mysql());
 
             return new JsonResponse(['tables' => Table::all($link), 'maria' => $link->maria, 'version' => sprintf('%d.%d', intdiv($link->version, 10000), intdiv($link->version, 100) % 100)]);
         } catch (Throwable $error) {
@@ -45,9 +57,14 @@ final class BrowseController extends Controller
     public function structure(Request $request, Server $server, string $base): JsonResponse
     {
         $found = Rules::need($request, $server, $base, 'see');
-        $name = (string) Input::read($request, ['table' => ['required', 'string', 'max:64']])['table'];
+        $name = (string) Input::read($request, ['table' => ['required', 'string', 'max:140']])['table'];
         try {
-            $link = Link::look($found);
+            if ($found->kind === 'postgres') {
+                $wire = Postgres\Look::only($found);
+
+                return new JsonResponse(Postgres\Table::find($wire, $name)->structure($wire));
+            }
+            $link = Link::look($found->mysql());
             $table = Table::find($link, $name);
             $indexes = [];
             foreach ($link->all('SELECT INDEX_NAME AS name, NON_UNIQUE AS twice, INDEX_TYPE AS type, COLUMN_NAME AS column_name FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? ORDER BY INDEX_NAME, SEQ_IN_INDEX', [$table->name]) as $row) {

@@ -8,4 +8,7 @@ return [
     'what_import' => '导入',
     'what_export' => '导出',
     'what_copy' => '复制',
+    'what_save' => '备份副本',
+    'what_back' => '恢复副本',
+    'what_fetch' => '从其他主机导入',
 ];

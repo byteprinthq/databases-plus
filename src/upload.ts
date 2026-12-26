@@ -5,8 +5,8 @@ interface Refusal {
 }
 
 /** Sends a file in parts. When the network stumbles, the server says how much it has, and it goes on from there. */
-export async function upload(place: string, file: File, size: number, onPart: (sent: number) => void, signal: AbortSignal): Promise<string> {
-    const { data } = await http.post<{ id: string }>(`${place}/import`, { name: file.name, size: file.size }, { signal });
+export async function upload(place: string, file: File, size: number, onPart: (sent: number) => void, signal: AbortSignal, into?: string): Promise<string> {
+    const { data } = await http.post<{ id: string }>(`${place}/import`, { name: file.name, size: file.size, into }, { signal });
     let at = 0;
     for (let failed = 0; at < file.size; ) {
         try {

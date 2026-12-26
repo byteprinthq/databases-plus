@@ -8,4 +8,10 @@ return [
     'import_size' => 'Fichier à importer le plus gros',
     'import_size_help' => '0 : seul le réglage du panel compte. La plus petite valeur l’emporte.',
     'closing.stays' => 'Les bases elles-mêmes ne sont pas touchées : elles restent telles que le panel les gère. Un export ou import en cours se termine.',
+    'postgres' => 'PostgreSQL',
+    'mongo' => 'MongoDB',
+    'redis' => 'Redis',
+    'postgres_help' => 'Si de nouvelles bases de ce type peuvent être créées.',
+    'mongo_help' => 'Si de nouvelles bases de ce type peuvent être créées.',
+    'redis_help' => 'Si de nouvelles bases de ce type peuvent être créées.',
 ];

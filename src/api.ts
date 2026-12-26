@@ -1,16 +1,29 @@
 import { http, httpErrorToHuman, queryClient, type PanelDestination } from '@pterodactyl/sdk';
 import { useQuery } from '@tanstack/react-query';
 
-export type Part = 'see' | 'change' | 'sql' | 'import' | 'export' | 'copy' | 'empty' | 'open';
-export type Tab = 'tables' | 'sql' | 'files' | 'more';
+export type Part = 'see' | 'change' | 'sql' | 'import' | 'export' | 'copy' | 'empty' | 'open' | 'end' | 'copies' | 'back' | 'fetch' | 'share';
+export type Tab = 'tables' | 'sql' | 'files' | 'copies' | 'state' | 'more';
+export type Sort = 'mysql' | 'postgres' | 'mongo' | 'redis';
+/** Names of programs stay the same in every language. */
+export const SORTS: Record<Sort, string> = { mysql: 'MySQL', postgres: 'PostgreSQL', mongo: 'MongoDB', redis: 'Redis' };
 export interface Base {
     id: string;
     name: string;
+    kind: Sort;
+    /** Whether it was made for this server. Otherwise another one of the same owner shares it. */
+    home: boolean;
     /** Whether the owner left the extension on for its host. */
     on: boolean;
 }
 export interface About {
     databases: Base[];
+    /** What can be made here besides the kind of the panel. */
+    kinds: Sort[];
+    /** Whether the panel can make one of its own kind, MySQL. */
+    panel: boolean;
+    used: number;
+    limit: number;
+    may: { make: boolean; renew: boolean; remove: boolean; secret: boolean };
     parts: Record<Part, boolean>;
     /** Whether the person may set a new password for a database. */
     rotate: boolean;
@@ -91,7 +104,7 @@ export interface Question {
 }
 export interface Task {
     id: string;
-    kind: 'import' | 'export' | 'copy' | 'empty';
+    kind: 'import' | 'export' | 'copy' | 'empty' | 'save' | 'back' | 'fetch';
     status: 'waiting' | 'running' | 'stopping' | 'done' | 'failed' | 'stopped';
     name: string;
     done: number;
@@ -109,6 +122,7 @@ export interface Task {
     size: number | null;
 }
 
+export const ADMIN = '/api/admin/extensions/databases-plus';
 export const address = (uuid: string, base?: string) => `/api/client/servers/${uuid}/extensions/databases-plus${base ? `/${base}` : ''}`;
 
 export const useAbout = (uuid: string) =>
@@ -163,3 +177,18 @@ export const toPage = (id: string, search: { db?: string; tab?: Tab; table?: str
     params: { id },
     search,
 });
+
+/** Something of one database, asked for once it is looked at. */
+export function useOf<T>(uuid: string, base: string, what: string, params: Record<string, string | number | undefined> = {}, more: { on?: boolean; every?: number; fresh?: boolean } = {}) {
+    return useQuery<T>({
+        queryKey: ['dbplus', uuid, base, what, params],
+        queryFn: async () => (await http.get<T>(`${address(uuid, base)}/${what}`, { params })).data,
+        enabled: more.on ?? true,
+        staleTime: more.fresh ? 0 : 15_000,
+        gcTime: more.fresh ? 0 : undefined,
+        refetchInterval: more.every ?? false,
+        // While turning a page the last one stays, but never what belongs to another database.
+        placeholderData: ((before: unknown, last?: { queryKey: readonly unknown[] }) => (last?.queryKey[2] === base && !more.fresh ? before : undefined)) as never,
+        retry: false,
+    });
+}

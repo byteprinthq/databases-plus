@@ -1,7 +1,11 @@
 <?php
 
 use Databases\BrowseController;
+use Databases\DocumentsController;
+use Databases\KeysController;
 use Databases\Language;
+use Databases\MoreController;
+use Databases\OwnController;
 use Databases\RowsController;
 use Databases\SignonController;
 use Databases\SqlController;
@@ -12,7 +16,11 @@ use Illuminate\Support\Facades\Route;
 // own rights, and that the database belongs to this server. Names of tables come in the query, because they may hold any character.
 Route::middleware(Language::class)->group(function (): void {
     Route::get('/', [BrowseController::class, 'about']);
+    Route::post('/make', [OwnController::class, 'make'])->middleware('throttle:10,1,dbplus-make');
     Route::prefix('/{base}')->group(function (): void {
+        Route::get('/access', [OwnController::class, 'access']);
+        Route::post('/password', [OwnController::class, 'renew'])->middleware('throttle:10,1,dbplus-password');
+        Route::delete('/', [OwnController::class, 'remove']);
         Route::get('/tables', [BrowseController::class, 'tables']);
         Route::get('/structure', [BrowseController::class, 'structure']);
         Route::get('/rows', [RowsController::class, 'index']);
@@ -32,6 +40,43 @@ Route::middleware(Language::class)->group(function (): void {
         Route::post('/tasks/{task}/start', [TasksController::class, 'start'])->whereUuid('task');
         Route::delete('/tasks/{task}', [TasksController::class, 'stop'])->whereUuid('task');
         Route::get('/tasks/{task}/file', [TasksController::class, 'file'])->whereUuid('task');
+        Route::get('/collections', [DocumentsController::class, 'collections']);
+        Route::post('/collections', [DocumentsController::class, 'create']);
+        Route::delete('/collections', [DocumentsController::class, 'drop']);
+        Route::get('/indexes', [DocumentsController::class, 'indexes']);
+        Route::get('/documents', [DocumentsController::class, 'index']);
+        Route::get('/document', [DocumentsController::class, 'show']);
+        Route::post('/document', [DocumentsController::class, 'store']);
+        Route::patch('/document', [DocumentsController::class, 'update']);
+        Route::delete('/document', [DocumentsController::class, 'destroy']);
+        Route::post('/pipeline', [DocumentsController::class, 'pipeline'])->middleware('throttle:60,1,dbplus-sql');
+        Route::get('/keys', [KeysController::class, 'index']);
+        Route::delete('/keys', [KeysController::class, 'destroy']);
+        Route::get('/key', [KeysController::class, 'show']);
+        Route::post('/key', [KeysController::class, 'change']);
+        Route::post('/command', [KeysController::class, 'command'])->middleware('throttle:120,1,dbplus-command');
+        Route::get('/figures', [MoreController::class, 'figures']);
+        Route::get('/people', [MoreController::class, 'people']);
+        Route::delete('/people', [MoreController::class, 'end']);
+        Route::get('/readers', [MoreController::class, 'readers']);
+        Route::post('/readers', [MoreController::class, 'addReader'])->middleware('throttle:10,1,dbplus-readers');
+        Route::post('/readers/{reader}', [MoreController::class, 'renewReader'])->whereNumber('reader')->middleware('throttle:10,1,dbplus-readers');
+        Route::delete('/readers/{reader}', [MoreController::class, 'dropReader'])->whereNumber('reader');
+        Route::get('/queries', [MoreController::class, 'kept']);
+        Route::post('/queries', [MoreController::class, 'keep']);
+        Route::put('/queries/{query}', [MoreController::class, 'keep'])->whereNumber('query');
+        Route::delete('/queries/{query}', [MoreController::class, 'unkeep'])->whereNumber('query');
+        Route::get('/shares', [MoreController::class, 'shares']);
+        Route::post('/shares', [MoreController::class, 'share']);
+        Route::get('/copies', [MoreController::class, 'copies']);
+        Route::post('/copies', [MoreController::class, 'save'])->middleware('throttle:10,1,dbplus-copies');
+        Route::put('/plan', [MoreController::class, 'plan']);
+        Route::post('/copies/{copy}/back', [MoreController::class, 'back'])->whereUuid('copy')->middleware('throttle:10,1,dbplus-copies');
+        Route::patch('/copies/{copy}', [MoreController::class, 'lock'])->whereUuid('copy');
+        Route::delete('/copies/{copy}', [MoreController::class, 'dropCopy'])->whereUuid('copy');
+        Route::get('/copies/{copy}/file', [MoreController::class, 'download'])->whereUuid('copy');
+        Route::post('/fetch/check', [MoreController::class, 'look'])->middleware('throttle:10,1,dbplus-fetch');
+        Route::post('/fetch', [MoreController::class, 'fetch'])->middleware('throttle:10,1,dbplus-fetch');
         Route::post('/open', [SignonController::class, 'open'])->middleware('throttle:20,1,dbplus-open');
-    })->where(['base' => '[A-Za-z0-9]+']);
+    })->where(['base' => '[A-Za-z0-9]+|x-[0-9a-f-]{36}']);
 });

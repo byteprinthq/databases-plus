@@ -45,7 +45,7 @@ $is('open without seeing the password', 403, $ask($nopass, 'POST', '/open'));
 $is('about for nobody', 401, $ask(null, 'GET', '/'));
 $is('about without the right', 403, $ask($noread, 'GET', '/'));
 $ask($looker, 'GET', '/');
-$is('parts of a looker', ['see' => true, 'change' => false, 'sql' => false, 'import' => false, 'export' => false, 'copy' => false, 'empty' => false, 'open' => false], $json('parts'));
+$is('parts of a looker', ['see' => true, 'change' => false, 'sql' => false, 'import' => false, 'export' => false, 'copy' => false, 'empty' => false, 'open' => false, 'end' => false, 'copies' => false, 'back' => false, 'fetch' => false, 'share' => false], $json('parts'));
 $is('no secrets in it', false, str_contains($content, 'password') || str_contains($content, $main->username) || str_contains($content, Crypt::decrypt($main->password)));
 
 // A database of another server, by its own id.
@@ -412,7 +412,7 @@ $is('no data in the log', false, str_contains($all, 'word 1') || str_contains($a
 // A password that was changed behind the panel, and connections from somewhere else only.
 $good = $main->password;
 $main->forceFill(['password' => Crypt::encrypt('wrong')])->save();
-$is('wrong password', [422, false], [$ask($admin, 'GET', '/tables'), str_contains($content, $host->host)]);
+$is('wrong password', [422, false], [$ask($admin, 'GET', '/tables'), str_contains($content, $main->username)]);
 $main->forceFill(['password' => $good, 'remote' => '10.9.8.7'])->save();
 $old = $host->port;
 $host->forceFill(['port' => 1])->save();

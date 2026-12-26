@@ -20,14 +20,19 @@ import {
     usePanelNavigate,
 } from '@pterodactyl/sdk';
 import { useEffect, useRef, useState } from 'react';
-import { address, busy, refresh, refusal, toPage, useAbout, useTasks, why, type About, type Base, type Tab } from './api';
+import { address, busy, refresh, refusal, SORTS, toPage, useAbout, useTasks, why, type About, type Base, type Tab } from './api';
+import Copies from './Copies';
+import { Command, Pipeline } from './desk/Consoles';
+import Documents from './desk/Documents';
+import Keys from './desk/Keys';
 import Files from './Files';
 import More from './More';
 import Refused from './Refused';
 import Renew, { Renewal } from './Renew';
 import Sql from './Sql';
+import State from './State';
 import Tables from './Tables';
-import { Going } from './Tasks';
+import { Going, ofCopies } from './Tasks';
 import { useWords } from './words';
 
 export default function Page() {
@@ -44,7 +49,12 @@ export default function Page() {
     return (
         <ServerContentBlock title={t('title')}>
             <div dir={dir} className='dbplus-root'>
-                <PageHeading title={t('title')} actions={t('open') && data && base?.on ? data.parts.open ? <Open uuid={uuid} base={base} /> : data.setup ? <Setup /> : undefined : undefined} />
+                <PageHeading title={t('title')} actions={t('open') && data && base?.on && base.kind === 'mysql' ? data.parts.open ? <Open uuid={uuid} base={base} /> : data.setup ? <Setup /> : undefined : undefined} />
+                {!!data?.databases.length && (
+                    <p className='dbplus-list-way'>
+                        <PanelLink destination={{ to: '/server/$id/databases', params: { id: identifier } }}>{t('to_list')}</PanelLink>
+                    </p>
+                )}
                 {isPending || !t('title') ? (
                     <div className='dbplus-loading'>
                         <Spinner />
@@ -69,7 +79,7 @@ export default function Page() {
                             <div className='dbplus-which'>
                                 <label htmlFor='dbplus-base'>{t('database')}</label>
                                 <div className='dbplus-which-one'>
-                                    <Select id='dbplus-base' value={base.id} options={data.databases.map((one) => ({ value: one.id, label: one.name }))} onChange={(db) => void go(toPage(identifier, { db: String(db), tab: (word('tab') || 'tables') as Tab }))} />
+                                    <Select id='dbplus-base' value={base.id} options={data.databases.map((one) => ({ value: one.id, label: data.databases.some((two) => two.kind !== 'mysql') ? `${one.name} (${SORTS[one.kind]})` : one.name }))} onChange={(db) => void go(toPage(identifier, { db: String(db), tab: (word('tab') || 'tables') as Tab }))} />
                                 </div>
                             </div>
                         )}
@@ -90,7 +100,9 @@ function Inside({ about, base, tab: wanted, table, look }: { about: About; base:
     const { uuid, identifier } = useCurrentServerRequired().attributes;
     const { t } = useWords();
     const { parts } = about;
-    const open = (['tables', 'sql', 'files', 'more'] as const).filter((tab) => ({ tables: parts.see, sql: parts.sql, files: parts.import || parts.export, more: parts.copy || parts.empty })[tab]);
+    const open = (['tables', 'sql', 'files', 'copies', 'state', 'more'] as const).filter((tab) => ({ tables: parts.see, sql: parts.sql, files: parts.import || parts.export || parts.fetch, copies: parts.copies, state: true, more: parts.copy || parts.empty })[tab]);
+    // Each kind has its own words for the same places.
+    const word = (one: Tab) => ({ mongo: { tables: 'tab_collections', sql: 'tab_pipeline' }, redis: { tables: 'tab_keys', sql: 'tab_command' } } as Partial<Record<string, Partial<Record<Tab, string>>>>)[base.kind]?.[one] ?? `tab_${one}`;
     const tab = open.find((one) => one === wanted) ?? open[0];
     const { data: tasks } = useTasks(uuid, base.id, parts.see || parts.import);
     const going = tasks?.filter(busy) ?? [];
@@ -112,15 +124,21 @@ function Inside({ about, base, tab: wanted, table, look }: { about: About; base:
                 <nav className='dbplus-tabs' aria-label={t('title')}>
                     {open.map((one) => (
                         <PanelLink key={one} destination={toPage(identifier, { db: base.id, tab: one })} className='dbplus-tab' includeSearch data-now={one === tab || undefined}>
-                            {t(`tab_${one}`)}
+                            {t(word(one))}
                         </PanelLink>
                     ))}
                 </nav>
             )}
             <div key={tab} className={`dbplus-${tab} dbplus-rise`}>
-                {tab === 'tables' && <Tables base={base} parts={parts} open={table} look={look === 'structure' ? 'structure' : 'rows'} />}
-                {tab === 'sql' && <Sql base={base} limits={about.limits} />}
+                {tab === 'tables' && base.kind === 'mongo' && <Documents base={base} parts={parts} open={table} />}
+                {tab === 'tables' && base.kind === 'redis' && <Keys base={base} parts={parts} />}
+                {tab === 'tables' && (base.kind === 'mysql' || base.kind === 'postgres') && <Tables base={base} parts={parts} open={table} look={look === 'structure' ? 'structure' : 'rows'} />}
+                {tab === 'sql' && base.kind === 'mongo' && <Pipeline base={base} limits={about.limits} />}
+                {tab === 'sql' && base.kind === 'redis' && <Command base={base} />}
+                {tab === 'sql' && (base.kind === 'mysql' || base.kind === 'postgres') && <Sql base={base} limits={about.limits} />}
                 {tab === 'files' && <Files base={base} about={about} tasks={tasks ?? []} />}
+                {tab === 'copies' && <Copies base={base} about={about} working={going.length > 0} over={(tasks ?? []).filter((task) => !busy(task) && ofCopies(task) && !(task.kind === 'save' && task.status === 'done'))} />}
+                {tab === 'state' && <State base={base} about={about} />}
                 {tab === 'more' && <More base={base} about={about} working={going.length > 0} />}
             </div>
         </>

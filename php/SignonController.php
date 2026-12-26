@@ -27,7 +27,7 @@ final class SignonController extends Controller
     {
         $found = Rules::need($request, $server, $base, 'open');
         $ticket = Str::random(64);
-        Cache::put(self::place($ticket), ['user' => $request->user()->id, 'server' => $server->id, 'base' => $found->id], self::SECONDS);
+        Cache::put(self::place($ticket), ['user' => $request->user()->id, 'server' => $server->id, 'base' => $found->mysql()->id], self::SECONDS);
 
         return new JsonResponse(['address' => trim((string) Rules::get('pma_address')), 'ticket' => $ticket]);
     }

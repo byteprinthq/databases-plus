@@ -8,4 +8,10 @@ return [
     'import_size' => '导入文件上限',
     'import_size_help' => '0：只按面板设置。两者取较小值。',
     'closing.stays' => '数据库本身不受影响，仍按面板中的状态保留。正在进行的导出或导入会完成。',
+    'postgres' => 'PostgreSQL',
+    'mongo' => 'MongoDB',
+    'redis' => 'Redis',
+    'postgres_help' => '是否允许新建此类型的数据库。',
+    'mongo_help' => '是否允许新建此类型的数据库。',
+    'redis_help' => '是否允许新建此类型的数据库。',
 ];

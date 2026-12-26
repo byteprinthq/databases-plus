@@ -8,4 +8,7 @@ return [
     'what_import' => 'الاستيراد',
     'what_export' => 'التصدير',
     'what_copy' => 'النسخ',
+    'what_save' => 'نسخة احتياطية',
+    'what_back' => 'استعادة نسخة',
+    'what_fetch' => 'جلب من مضيف آخر',
 ];

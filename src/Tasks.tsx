@@ -45,14 +45,17 @@ export function Going({ task, uuid, base }: { task: Task; uuid: string; base: st
     );
 }
 
+/** Work on copies is told where the copies are. One that was made stands there itself. */
+export const ofCopies = (task: Task) => task.kind === 'save' || task.kind === 'back';
+
 /** What is over: the files to download, and how the rest ended. */
-export function Over({ tasks, uuid, base, hours }: { tasks: Task[]; uuid: string; base: string; hours: number }) {
+export function Over({ tasks, uuid, base, hours }: { tasks: Task[]; uuid: string; base: string; hours?: number }) {
     const { t } = useWords();
     if (!tasks.length) return null;
     return (
         <section className='dbplus-over'>
             <h2 className='dbplus-heading'>{t('over')}</h2>
-            <p className='dbplus-help'>{t('over_text', { hours })}</p>
+            {hours !== undefined && <p className='dbplus-help'>{t('over_text', { hours })}</p>}
             <ul>
                 {tasks.map((task) => (
                     <Line key={task.id} task={task} uuid={uuid} base={base} />

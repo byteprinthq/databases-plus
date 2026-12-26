@@ -230,7 +230,7 @@ final class Import
             $in = @fopen($file, 'rb') ?: throw Trouble::say('file_gone');
             $out = @fopen("$file.open", 'wb') ?: throw Trouble::say('no_room');
             $size = $next = 0;
-            $end = microtime(true) + 45;
+            $end = microtime(true) + ($this->task->byItself() ? 3600 : 45);
             $unpacker = inflate_init(ZLIB_ENCODING_GZIP);
             $whole = false;
             try {

@@ -1,12 +1,12 @@
 import './styles.css';
 import { definePterodactylExtension, useCurrentServerRequired } from '@pterodactyl/sdk';
-import { Entry } from './Entry';
+import Kinds from './Kinds';
 import { useHasDatabases } from './any';
 import { useOpen } from './plans';
 
-/** Not on the panel's page of databases where the extension is closed for the server. */
+/** On the panel's page of databases, above its own list. Not where the extension is closed for the server. */
 function Way() {
-    return useOpen('databases-plus', useCurrentServerRequired()) ? <Entry /> : null;
+    return useOpen('databases-plus', useCurrentServerRequired()) ? <Kinds /> : null;
 }
 
 export default definePterodactylExtension({
@@ -19,6 +19,7 @@ export default definePterodactylExtension({
                 return open && any;
             },
         });
+        screens.register('admin', () => import('./admin/Hosts'));
         slots.register('server.databases.before', Way);
     },
 });

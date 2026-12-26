@@ -11,8 +11,6 @@ use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
-use Pterodactyl\Facades\Activity;
-use Pterodactyl\Models\Database;
 use Pterodactyl\Models\Server;
 use Throwable;
 
@@ -31,7 +29,10 @@ final class SqlController extends Controller
             ini_set('memory_limit', '256M');
         }
         try {
-            $link = Link::open($found);
+            if ($found->kind === 'postgres') {
+                return $this->postgres($request, $server, $found, $base, $want);
+            }
+            $link = Link::open($found->mysql());
             $statements = Runner::read($want['sql'], $link->version, $link->maria);
             $changing = array_values(array_filter($statements, fn (Statement $one): bool => $one->kind !== 'read'));
             if ($changing !== []) {
@@ -53,7 +54,29 @@ final class SqlController extends Controller
         }
         // Only the kinds of statements. What was written may hold data.
         $done = array_count_values(array_slice(array_map(fn (Statement $one): string => $one->verb, $statements), 0, count($answer['results']) + ($answer['trouble'] === null ? 0 : 1)));
-        Activity::event('server:databases.sql')->subject($server, $found)->property(['what' => implode(', ', array_map(fn (string $verb, int $count): string => $count > 1 ? "$verb ($count)" : $verb, array_keys($done), $done)), 'name' => $found->database, 'worked' => $answer['trouble'] === null])->log();
+        $found->told('sql', $server)->property(['what' => implode(', ', array_map(fn (string $verb, int $count): string => $count > 1 ? "$verb ($count)" : $verb, array_keys($done), $done)), 'worked' => $answer['trouble'] === null])->log();
+
+        return new JsonResponse($answer);
+    }
+
+    /** @param array<string, mixed> $want */
+    private function postgres(Request $request, Server $server, Base $found, string $base, array $want): JsonResponse
+    {
+        $statements = Postgres\Runner::read($want['sql']);
+        $sure = $want['sure'] ?? false;
+        if ($sure) {
+            Rules::need($request, $server, $base, 'change');
+        }
+        $seconds = max(3, Rules::number('seconds'));
+        $answer = Postgres\Runner::run(Postgres\Look::open($found, $seconds), $statements, max(1, Rules::number('sql_rows')), $sure, $seconds);
+        if (isset($answer['ask'])) {
+            Rules::need($request, $server, $base, 'change');
+
+            return new JsonResponse($answer);
+        }
+        $this->remember($request->user()->id, $found, $want['sql']);
+        $done = array_count_values(array_map(fn (string $one): string => Postgres\Cutter::words($one, 1)[0] ?? '', array_slice($statements, 0, count($answer['results']) + ($answer['trouble'] === null ? 0 : 1))));
+        $found->told('sql', $server)->property(['what' => implode(', ', array_map(fn (string $verb, int $count): string => $count > 1 ? "$verb ($count)" : $verb, array_keys($done), $done)), 'worked' => $answer['trouble'] === null])->log();
 
         return new JsonResponse($answer);
     }
@@ -62,7 +85,7 @@ final class SqlController extends Controller
     {
         $found = Rules::need($request, $server, $base, 'sql');
 
-        return new JsonResponse(DB::table('dbplus_history')->where(['database_id' => $found->id, 'user_id' => $request->user()->id])->orderByDesc('id')->limit(500)->get()
+        return new JsonResponse(DB::table('dbplus_history')->where(array_filter($found->key()) + ['user_id' => $request->user()->id])->orderByDesc('id')->limit(500)->get()
             ->map(fn (object $one): array => ['id' => $one->id, 'text' => rescue(fn (): string => Crypt::decryptString($one->text), '', false), 'at' => date('c', (int) strtotime($one->created_at.' UTC'))])
             ->filter(fn (array $one): bool => $one['text'] !== '')->values());
     }
@@ -70,15 +93,15 @@ final class SqlController extends Controller
     public function forget(Request $request, Server $server, string $base): Response
     {
         $found = Rules::need($request, $server, $base, 'sql');
-        DB::table('dbplus_history')->where(['database_id' => $found->id, 'user_id' => $request->user()->id])->delete();
+        DB::table('dbplus_history')->where(array_filter($found->key()) + ['user_id' => $request->user()->id])->delete();
 
         return new Response(status: 204);
     }
 
-    private function remember(int $user, Database $base, string $sql): void
+    private function remember(int $user, Base $base, string $sql): void
     {
         $keep = Rules::number('history');
-        $mine = ['database_id' => $base->id, 'user_id' => $user];
+        $mine = array_filter($base->key()) + ['user_id' => $user];
         if ($keep > 0) {
             $mark = hash_hmac('sha256', $sql, (string) config('app.key'));
             // The same text again moves up instead of standing there twice.

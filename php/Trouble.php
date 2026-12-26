@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Databases;
 
+use Databases\Wire\Fault;
+use Databases\Wire\Unfit;
 use Illuminate\Contracts\Debug\ShouldntReport;
 use Illuminate\Http\JsonResponse;
 use PDOException;
@@ -24,6 +26,16 @@ final class Trouble extends RuntimeException implements ShouldntReport
         1064 => 'syntax', 1146 => 'no_table', 1054 => 'no_column', 1273 => 'collation', 1115 => 'collation',
         1205 => 'locked', 1213 => 'locked', 1153 => 'too_big', 1792 => 'reading_only',
         1969 => 'too_slow', 3024 => 'too_slow', 1317 => 'too_slow', 2006 => 'lost', 2013 => 'lost',
+    ];
+
+    /** The same for the other kinds: the signs of PostgreSQL, the numbers of MongoDB, the first words of Redis. */
+    private const array SIGNS = [
+        '53300' => 'busy', '42501' => 'refused_here', '23502' => 'empty_not_allowed', '23505' => 'twice', '42P07' => 'exists', '42710' => 'exists', '42701' => 'exists', '42P06' => 'exists',
+        '22P02' => 'wrong_value', '22003' => 'wrong_value', '22007' => 'wrong_value', '22008' => 'wrong_value', '22P05' => 'wrong_value', '22021' => 'wrong_value', '42804' => 'wrong_value', '22001' => 'too_long', '23514' => 'check',
+        '42601' => 'syntax', '42P01' => 'no_table', '42703' => 'no_column', '55P03' => 'locked', '40P01' => 'locked', '40001' => 'locked', '25006' => 'reading_only', '57014' => 'too_slow', '57P01' => 'lost', '57P03' => 'busy',
+        '53100' => 'host_full', '53200' => 'host_full', '2BP01' => 'still_needed', '3D000' => 'base_gone', '25P02' => 'refused',
+        '13' => 'refused_here', '11000' => 'twice', '121' => 'check', '26' => 'no_collection', '48' => 'exists', '50' => 'too_slow', '10334' => 'too_big', '11601' => 'too_slow', '10107' => 'host_not_primary', '9' => 'syntax', '2' => 'refused',
+        'NOPERM' => 'refused_here', 'WRONGTYPE' => 'wrong_type', 'OOM' => 'host_full', 'READONLY' => 'host_not_primary', 'MISCONF' => 'host_full', 'BUSY' => 'busy', 'LOADING' => 'busy',
     ];
 
     /** What the driver says when no answer came. */
@@ -61,6 +73,12 @@ final class Trouble extends RuntimeException implements ShouldntReport
         if ($error instanceof HttpExceptionInterface) {
             return new self($error->getMessage(), $error->getStatusCode());
         }
+        if ($error instanceof Unfit) {
+            return self::say("unfit_$error->what");
+        }
+        if ($error instanceof Fault) {
+            return self::wire($error);
+        }
         if (! $error instanceof PDOException) {
             report($error);
 
@@ -74,6 +92,24 @@ final class Trouble extends RuntimeException implements ShouldntReport
         // "… for column `base`.`table`.`name` at row 1", "… for column 'name'", "FOREIGN KEY (`name`)"
         if (preg_match('/(?:column|field) \'?(?:`(?:[^`]|``)+`\.){0,2}`?((?:[^`\']|``)+)[`\']/i', $theirs, $found) === 1 || preg_match('/FOREIGN KEY \(`((?:[^`]|``)+)`\)/', $theirs, $found) === 1) {
             $about['field'] = str_replace('``', '`', $found[1]);
+        }
+
+        return self::say($key, about: $about);
+    }
+
+    private static function wire(Fault $fault): self
+    {
+        if ($fault->kind !== 'said') {
+            return self::say("wire_$fault->kind", about: array_filter(['why' => "wire_$fault->kind", 'details' => $fault->theirs, 'locked_out' => $fault->kind === 'signin'], fn (bool|string $one): bool => $one !== '' && $one !== false));
+        }
+        $key = match ($fault->sign) {
+            // One sign for both ends of a link between two tables.
+            '23503' => str_contains($fault->more['detail'] ?? '', 'still referenced') ? 'still_used' : 'nothing_there',
+            default => self::SIGNS[$fault->sign] ?? 'refused',
+        };
+        $about = ['why' => $key, 'details' => trim($fault->theirs.' '.($fault->more['detail'] ?? '').' '.($fault->more['hint'] ?? ''))];
+        if (isset($fault->more['column'])) {
+            $about['field'] = $fault->more['column'];
         }
 
         return self::say($key, about: $about);

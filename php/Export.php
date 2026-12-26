@@ -146,8 +146,9 @@ final class Export
             throw Trouble::say('no_room');
         }
         $this->written += strlen($text);
-        if ($this->about['size'] + $this->written > Rules::number('export_megabytes') * 1024 * 1024) {
-            throw Trouble::say('export_too_big', ['size' => Rules::number('export_megabytes')]);
+        $most = (int) ($this->about['most'] ?? Rules::number('export_megabytes') << 20);
+        if ($this->about['size'] + $this->written > $most) {
+            throw Trouble::say('export_too_big', ['size' => $most >> 20]);
         }
     }
 

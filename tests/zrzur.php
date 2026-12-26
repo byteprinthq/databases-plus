@@ -9,7 +9,7 @@ use Pterodactyl\Models\Database;
 
 require __DIR__.'/zstand.php';
 
-$base = (new Database)->forceFill(['id' => 999999, 'server_id' => $server->id, 'database' => 's1_world']);
+$base = (new Database)->forceFill(['id' => 999999, 'server_id' => $server->id, 'database' => 's1_world', 'username' => 'u1_world']);
 $owner->language = 'ar';
 $finish = function (string $kind, string $how, int $seconds) use ($server, $owner, $base): void {
     $task = (new Task)->forceFill(['id' => (string) Illuminate\Support\Str::uuid(), 'server_id' => $server->id, 'database_id' => 999999, 'user_id' => $owner->id, 'kind' => $kind,

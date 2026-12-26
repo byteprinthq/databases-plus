@@ -6,8 +6,6 @@ namespace Databases;
 
 use Illuminate\Http\Request;
 use Pterodactyl\Facades\Extensions;
-use Pterodactyl\Facades\Hashids;
-use Pterodactyl\Models\Database;
 use Pterodactyl\Models\DatabaseHost;
 use Pterodactyl\Models\Server;
 use Pterodactyl\Models\User;
@@ -16,7 +14,10 @@ use Pterodactyl\Services\Extensions\ExtensionSettingDefinition as Setting;
 /** What the owner of the panel decided, and what a person may do. */
 final class Rules
 {
-    public const array RIGHTS = ['see', 'change', 'sql', 'import', 'export', 'open'];
+    public const array RIGHTS = ['see', 'change', 'sql', 'import', 'export', 'copies', 'open'];
+
+    /** What the kinds call themselves. */
+    public const array KINDS = ['mysql' => 'MySQL', 'postgres' => 'PostgreSQL', 'mongo' => 'MongoDB', 'redis' => 'Redis'];
 
     /** Every part and all the rights it needs. */
     private const array NEEDS = [
@@ -30,12 +31,21 @@ final class Rules
         'empty' => ['database.read', 'ext.databases-plus.change', 'database.delete'],
         // phpMyAdmin can do everything the password can, so nobody gets there who may not see the password.
         'open' => ['database.read', 'ext.databases-plus.open', 'database.view_password'],
+        // To end a connection is to disturb what runs on it.
+        'end' => ['database.read', 'ext.databases-plus.see', 'ext.databases-plus.change'],
+        // Bringing one back replaces everything, so it asks for more: see "back".
+        'copies' => ['database.read', 'ext.databases-plus.see', 'ext.databases-plus.copies'],
+        'back' => ['database.read', 'ext.databases-plus.copies', 'ext.databases-plus.change', 'ext.databases-plus.import', 'database.delete'],
+        'fetch' => ['database.read', 'ext.databases-plus.change', 'ext.databases-plus.import'],
+        // Whoever else may use it can see its password there.
+        'share' => ['database.read', 'database.create', 'database.view_password'],
     ];
 
     /** @var array<string, mixed> */
     private const array DEFAULTS = [
         'change_on' => true, 'sql_on' => true, 'import_on' => true, 'export_on' => true, 'copy_on' => true, 'empty_on' => true,
         'seconds' => 15, 'sql_rows' => 500, 'history' => 50, 'import_megabytes' => 512, 'export_megabytes' => 2048, 'total_megabytes' => 20480, 'keep_hours' => 24,
+        'postgres_on' => true, 'mongo_on' => true, 'redis_on' => true, 'copies_on' => true, 'share_on' => true, 'fetch_on' => false, 'copies_each' => 14, 'copies_megabytes' => 1024, 'fetch_ports' => '3306-3310, 5432-5440, 6432, 6543, 25060, 25061',
         'hosts_off' => [], 'pma_address' => '', 'pma_key' => '',
     ];
 
@@ -53,7 +63,8 @@ final class Rules
         };
 
         return [
-            $on('change_on'), $on('sql_on'), $on('import_on'), $on('export_on'), $on('copy_on'), $on('empty_on'),
+            $on('change_on'), $on('sql_on'), $on('import_on'), $on('export_on'), $on('copy_on'), $on('empty_on'), $on('copies_on'), $on('share_on'), $on('fetch_on'),
+            ...array_map(fn (string $key): Setting => $make('kinds', $key, ['boolean'])->field('toggle'), ['postgres_on', 'mongo_on', 'redis_on']),
             $number('seconds', 3, 40),
             $number('sql_rows', 10, 5000),
             $number('history', 0, 500),
@@ -61,6 +72,9 @@ final class Rules
             $number('export_megabytes', 1, 100_000),
             $number('total_megabytes', 100, 10_000_000),
             $number('keep_hours', 1, 720),
+            $number('copies_each', 1, 500),
+            $number('copies_megabytes', 1, 1_000_000),
+            $make('limits', 'fetch_ports', ['string', 'max:200', 'regex:/^\s*\d{1,5}(\s*-\s*\d{1,5})?(\s*,\s*\d{1,5}(\s*-\s*\d{1,5})?)*\s*$/D']),
             $make('hosts', 'hosts_off', ['array'])->list(['max:191', $known], 100),
             $make('pma', 'pma_address', ['nullable', 'string', 'max:500', 'regex:~^https?://[^\s?#]+\.php$~i']),
             $make('pma', 'pma_key', ['nullable', 'string', 'min:32', 'max:200'])->secret(),
@@ -88,7 +102,8 @@ final class Rules
     public static function on(string $part, ?Server $server = null): bool
     {
         $panel = match ($part) {
-            'see' => true,
+            'see', 'end' => true,
+            'back' => (bool) self::get('copies_on'),
             'open' => self::opens(),
             default => (bool) self::get("{$part}_on"),
         };
@@ -105,7 +120,7 @@ final class Rules
         $may = fn (string $key): bool => (bool) Allowed::limit($server, $key, true);
 
         return Allowed::open($server) && match ($part) {
-            'change', 'import', 'copy', 'empty' => $may('change'),
+            'change', 'import', 'copy', 'empty', 'end', 'back', 'fetch' => $may('change'),
             'sql' => $may('sql'),
             'open' => $may('change') && $may('sql'),
             default => true,
@@ -143,17 +158,22 @@ final class Rules
         return ! in_array(mb_strtolower($host->name), $off, true);
     }
 
-    /** Lets a person through who may do this, and stops everybody else. The database has to be one of this server. */
-    public static function need(Request $request, Server $server, string $id, string ...$parts): Database
+    /** Whether new databases of this kind can be made at all, and at this server. */
+    public static function kind(string $kind, Server $server): bool
+    {
+        return (bool) self::get("{$kind}_on") && Allowed::open($server) && (bool) Allowed::limit($server, $kind, true);
+    }
+
+    /** Lets a person through who may do this, and stops everybody else. The database has to be one this server may use. */
+    public static function need(Request $request, Server $server, string $id, string ...$parts): Base
     {
         foreach ($parts as $part) {
             abort_unless(self::may($request->user(), $server, $part), 403, self::say('not_allowed'));
             abort_unless(self::on($part, $server), 403, self::say('switched_off'));
         }
-        $key = Hashids::decodeFirst($id);
-        $base = $key === null ? null : Database::query()->with('host')->where('server_id', $server->id)->find($key);
+        $base = Base::find($server, $id);
         abort_if($base === null, 404);
-        abort_unless(self::covers($base->host), 403, self::say('host_off'));
+        abort_unless($base->covered(), 403, self::say('host_off'));
 
         return $base;
     }
@@ -163,16 +183,17 @@ final class Rules
     {
         $halt = fn (string $why): Trouble => Trouble::say($why, about: ['halts' => true]);
         $server = Server::query()->find($task->server_id) ?? throw $halt('halt_gone');
-        $base = Database::query()->with('host')->where('server_id', $server->id)->find($task->database_id) ?? throw $halt('halt_gone');
-        $user = User::query()->find($task->user_id) ?? throw $halt('halt_person');
+        $base = Base::find($server, $task->held()->id ?? '') ?? throw $halt('halt_gone');
+        $user = User::query()->find($task->user_id ?? (($task->about['planned'] ?? false) ? $server->owner_id : 0)) ?? throw $halt('halt_person');
         throw_if($server->isSuspended(), $halt('halt_suspended'));
         throw_if($server->transfer()->exists(), $halt('halt_moving'));
         // A copy that empties first needs the right to empty as well.
-        foreach ([$task->kind, ...($task->about['first_empty'] ?? false ? ['empty'] : [])] as $part) {
+        // What nobody began, a plan did: then the owner of the server stands for it.
+        foreach ([$task->part(), ...($task->about['first_empty'] ?? false ? ['empty'] : [])] as $part) {
             throw_unless(self::may($user, $server, $part), $halt('halt_rights'));
             throw_unless(self::on($part), $halt('switched_off'));
         }
-        throw_unless(self::covers($base->host), $halt('host_off'));
+        throw_unless($base->covered(), $halt('host_off'));
     }
 
     /** @param array<string, string|int> $values */

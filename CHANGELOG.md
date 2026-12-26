@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.0.0
+
+- PostgreSQL, MongoDB and Redis (also Valkey) beside MySQL and MariaDB: hosts under Admin, Database kinds, with a check that says what is wrong
+- People make these databases in the panel's own page, each with a user that reaches nothing else, new passwords and removal
+- One button for a new database of every kind. The page of this extension is called Database tools, like its entry in the menu
+- The desk for each kind: tables, rows and SQL; documents, filters and pipelines; keys, values and commands. Import and export for all of them
+- Access ready to copy: command line, address, JDBC, `.env`
+- For MySQL and MariaDB too: size, rows and connections now and over 30 days, and closing a connection
+- For MySQL and MariaDB too: copies by hand and by plan, with locks, brought back and downloaded
+- Users who only read, saved queries, one database for several servers of an owner
+- Taking a MySQL, MariaDB or PostgreSQL database over from another host, off until an administrator allows it
+- A deleted server leaves nothing on the hosts unnoticed: what a host did not remove is shown to administrators and tried again every hour
+- Regular work no longer holds up the schedules of the servers: hosts are asked by the queue in short pieces, and nothing runs where there is nothing to do
+
 ## 1.0.1
 
 - Every page of the panel starts faster: the addresses of Databases are only read when somebody asks for them

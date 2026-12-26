@@ -27,7 +27,10 @@ final class ReviveCommand extends Command
 
     public function handle(): int
     {
-        self::lost()->get()->each(function (Task $task): void {
+        // A process of its own that says nothing any more is gone. What it did last may be half done, so nobody goes on by himself.
+        Task::alone(Task::query())->whereIn('status', ['running', 'stopping'])->where('updated_at', '<', now()->subMinutes(Desk::SILENT))->get()->each(fn (Task $task) => Language::of($task->user, fn () => Work::end($task, 'failed', Rules::say('interrupted'))));
+        Desk::begin();
+        self::lost()->get()->reject(fn (Task $task): bool => $task->byItself())->each(function (Task $task): void {
             $task->touch();
             Work::dispatch($task->id);
         });

@@ -2,6 +2,7 @@ import { Button, Dialog, http, queryClient, TextArea, toast, useCurrentServerReq
 import { useQuery } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { address, refresh, refusal, why, type About, type Base, type Question, type Refusal, type Result } from './api';
+import Queries from './Queries';
 import Refused from './Refused';
 import Value from './Value';
 import { count, useWords, when } from './words';
@@ -119,6 +120,15 @@ export default function Sql({ base, limits }: { base: Base; limits: About['limit
                 ))}
                 {answer?.trouble && <Refused error={{ text: answer.trouble, details: answer.details ?? undefined }} open />}
             </div>
+
+            <Queries
+                base={base}
+                text={text}
+                onTake={(next) => {
+                    write(next);
+                    box.current?.focus();
+                }}
+            />
 
             {!!past?.length && (
                 <section className='dbplus-past'>

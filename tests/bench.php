@@ -6,6 +6,8 @@
 // docker cp tests/. <panel>:/tmp/dbplus-tests && docker exec -u nginx <panel> php /tmp/dbplus-tests/bench.php panel|walls "<name of the host>"
 declare(strict_types=1);
 
+use Databases\Making;
+use Databases\Own;
 use Databases\Task;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Http\Request;
@@ -41,15 +43,17 @@ $app->bind(Illuminate\Routing\Middleware\ThrottleRequests::class, $pass);
 // Tasks run here and now, part by part, instead of in the worker of the panel.
 config(['queue.default' => 'sync']);
 
-$test = in_array($argv[1] ?? '', ['panel', 'walls', 'undo'], true) ? $argv[1] : exit("Name a test: panel, walls or undo.\n");
+$test = in_array($argv[1] ?? '', ['panel', 'walls', 'undo', 'kinds', 'postgres', 'mongo', 'redis', 'copies', 'shares', 'fetch', 'outside', 'rights', 'leftovers'], true) ? $argv[1] : exit("Name a test, such as panel, walls, undo or kinds.\n");
 $mark = strtolower(Str::random(6));
 $wrong = $asked = 0;
-$is = function (string $what, mixed $want, mixed $got) use (&$wrong, &$asked): void {
+$is = function (string $what, mixed $want, mixed $got) use (&$wrong, &$asked): bool {
     $asked++;
     if ($want !== $got) {
         $wrong++;
         echo "WRONG $what: wanted ", json_encode($want, JSON_UNESCAPED_UNICODE), ', got ', mb_strimwidth((string) json_encode($got, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE), 0, 700, '…'), "\n";
     }
+
+    return $want === $got;
 };
 $content = '';
 $server = null;
@@ -86,7 +90,8 @@ $host = DatabaseHost::query()->where('name', $argv[2] ?? '')->first() ?? exit("N
 $admin = User::query()->where('username', 'admin')->firstOrFail();
 $person = fn (string $name): User => User::query()->forceCreate(['uuid' => (string) Str::uuid(), 'username' => "dbplus-$mark-$name", 'email' => "dbplus-$mark-$name@example.test", 'name_first' => 'Data', 'name_last' => $name, 'password' => Str::random(60), 'language' => 'en', 'root_admin' => false]);
 $settings = Extensions::settings('databases-plus');
-$fresh = ['change_on' => true, 'sql_on' => true, 'import_on' => true, 'export_on' => true, 'copy_on' => true, 'empty_on' => true, 'seconds' => 3, 'sql_rows' => 500, 'history' => 50, 'import_megabytes' => 512, 'export_megabytes' => 2048, 'total_megabytes' => 20480, 'keep_hours' => 24, 'hosts_off' => [], 'pma_address' => ''];
+$fresh = ['change_on' => true, 'sql_on' => true, 'import_on' => true, 'export_on' => true, 'copy_on' => true, 'empty_on' => true, 'seconds' => 3, 'sql_rows' => 500, 'history' => 50, 'import_megabytes' => 512, 'export_megabytes' => 2048, 'total_megabytes' => 20480, 'keep_hours' => 24, 'hosts_off' => [], 'pma_address' => '',
+    'postgres_on' => true, 'mongo_on' => true, 'redis_on' => true, 'copies_on' => true, 'share_on' => true, 'fetch_on' => false, 'copies_each' => 14, 'copies_megabytes' => 1024];
 $before = collect(array_keys($fresh))->mapWithKeys(fn (string $key): array => [$key => $settings->get($key)])->all();
 $key = $settings->get('pma_key');
 $make = fn (string $name): Server => app(CreatesServers::class)->create(['name' => $name, 'description' => '', 'owner_id' => $admin->id, 'egg_id' => Egg::query()->where('name', 'Test game')->value('id'), 'image' => '~byteprint-game:1', 'startup' => 'python /game.py', 'environment' => [],
@@ -113,7 +118,7 @@ try {
     $root->exec("CREATE TABLE `$foreign->database`.hidden (id INT PRIMARY KEY, word TEXT)");
     $root->exec("INSERT INTO `$foreign->database`.hidden VALUES (1, 'nobody sees this')");
 
-    $names = ['see', 'change', 'sql', 'import', 'export', 'open'];
+    $names = ['see', 'change', 'sql', 'import', 'export', 'copies', 'open'];
     foreach (['full' => ['database.read', 'database.delete', 'database.view_password', ...array_map(fn (string $right): string => "ext.databases-plus.$right", $names)], 'plain' => ['database.read', 'database.create', 'database.update', 'database.delete', 'database.view_password'],
         'looker' => ['database.read', 'ext.databases-plus.see'], 'asker' => ['database.read', 'ext.databases-plus.see', 'ext.databases-plus.sql'], 'stranger' => null, 'noread' => array_map(fn (string $right): string => "ext.databases-plus.$right", $names), 'nopass' => ['database.read', 'ext.databases-plus.open', 'ext.databases-plus.see']] as $name => $rights) {
         $people[$name] = $person($name);
@@ -143,6 +148,8 @@ try {
         foreach (Task::query()->where('server_id', $one->id)->get() as $task) {
             $task->clear();
         }
+        // First its databases of our kinds: a host of a test is gone a moment later.
+        Own::query()->where('server_id', $one->id)->get()->each(fn (Own $own) => rescue(fn () => Making::remove($own)));
         rescue(fn () => app(DeletesServers::class)->withForce()->delete($one->fresh()));
     }
     foreach ($people as $user) {

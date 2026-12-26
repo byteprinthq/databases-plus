@@ -8,4 +8,7 @@ return [
     'what_import' => 'Import',
     'what_export' => 'Export',
     'what_copy' => 'Copy',
+    'what_save' => 'Copy for safekeeping',
+    'what_back' => 'Bringing a copy back',
+    'what_fetch' => 'Bringing over from another host',
 ];

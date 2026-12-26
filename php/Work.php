@@ -43,7 +43,7 @@ final class Work implements ShouldQueue
             ini_set('memory_limit', '256M');
         }
         try {
-            $task = Task::query()->with(['base.host', 'server', 'user'])->find($this->task);
+            $task = Task::query()->with(['base.host', 'own.host', 'server', 'user'])->find($this->task);
             if ($task !== null && in_array($task->status, Task::BUSY, true)) {
                 $again = Language::of($task->user, fn (): bool => $this->part($task));
             }
@@ -59,8 +59,8 @@ final class Work implements ShouldQueue
     private function part(Task $task): bool
     {
         // Set by the person while no part was running.
-        if ($task->status === 'stopping' || $task->base === null) {
-            $this->end($task, 'stopped');
+        if ($task->status === 'stopping' || $task->held() === null) {
+            self::end($task, 'stopped');
 
             return false;
         }
@@ -78,22 +78,22 @@ final class Work implements ShouldQueue
             };
         } catch (Throwable $error) {
             if ($task->stopped()) {
-                $this->end($task, 'stopped');
+                self::end($task, 'stopped');
 
                 return false;
             }
             $why = Trouble::from($error);
-            $this->end($task, ($why->about['halts'] ?? false) ? 'stopped' : 'failed', $why->getMessage(), $why->about['details'] ?? null);
+            self::end($task, ($why->about['halts'] ?? false) ? 'stopped' : 'failed', $why->getMessage(), $why->about['details'] ?? null);
 
             return false;
         }
         if ($finished) {
-            $this->end($task, 'done');
+            self::end($task, 'done');
 
             return false;
         }
         if ($task->stopped()) {
-            $this->end($task, 'stopped');
+            self::end($task, 'stopped');
 
             return false;
         }
@@ -102,17 +102,21 @@ final class Work implements ShouldQueue
     }
 
     /** @param 'done'|'failed'|'stopped' $how */
-    private function end(Task $task, string $how, ?string $trouble = null, ?string $details = null): void
+    public static function end(Task $task, string $how, ?string $trouble = null, ?string $details = null): void
     {
         $task->forceFill(['status' => $how, 'trouble' => $trouble, 'about' => ['details' => $details] + $task->about] + ($how === 'done' ? ['done' => $task->total] : []))->save();
         if ($how !== 'done' || $task->kind !== 'export') {
             $task->clear();
         }
-        $event = Activity::event("server:databases.$task->kind.$how")->subject($task->server, $task->base)->property(['name' => $task->base->database ?? '', 'file' => $task->name]);
+        $event = Activity::event("server:databases.$task->kind.$how")->subject(...array_filter([$task->server, $task->held()?->panel]))->property(['name' => $task->held()->name ?? '', 'file' => $task->name] + (($task->about['planned'] ?? false) ? ['planned' => true] : []));
         ($task->user === null ? $event : $event->actor($task->user))->log();
+        // A plan that does not work any more must not go unnoticed.
+        if ($how === 'failed' && $task->user === null && ($owner = $task->server?->user) !== null) {
+            Language::of($owner, fn () => Zrzur::person($owner, 'task_failed', ['what' => (string) trans('ext-databases-plus::zrzur.what_save'), 'database' => $task->held()->name ?? '', 'server' => $task->server->name], url("/server/{$task->server->uuidShort}/database-tools")));
+        }
         // Whoever started something long hears how it ended. Something short is still in front of their eyes.
         if ($how !== 'stopped' && $task->kind !== 'empty' && $task->user !== null && $task->server !== null && $task->created_at?->lte(now()->subSeconds(self::LONG))) {
-            Zrzur::person($task->user, "task_$how", ['what' => (string) trans("ext-databases-plus::zrzur.what_$task->kind"), 'database' => $task->base->database ?? '', 'server' => $task->server->name],
+            Zrzur::person($task->user, "task_$how", ['what' => (string) trans("ext-databases-plus::zrzur.what_$task->kind"), 'database' => $task->held()->name ?? '', 'server' => $task->server->name],
                 url("/server/{$task->server->uuidShort}/database-tools"));
         }
     }
@@ -120,9 +124,9 @@ final class Work implements ShouldQueue
     /** The worker was stopped in the middle. What it did last is not known, so nothing goes on by itself. */
     public function failed(?Throwable $error): void
     {
-        $task = Task::query()->with(['base', 'server', 'user'])->find($this->task);
+        $task = Task::query()->with(['base', 'own', 'server', 'user'])->find($this->task);
         if ($task !== null && in_array($task->status, Task::BUSY, true)) {
-            Language::of($task->user, fn () => $this->end($task, 'failed', Rules::say('interrupted')));
+            Language::of($task->user, fn () => self::end($task, 'failed', Rules::say('interrupted')));
         }
     }
 }

@@ -1,10 +1,11 @@
 import { Button, bytesToString, Checkbox, Dialog, http, Input, Select, Spinner, TextArea, toast, useCurrentServerRequired } from '@pterodactyl/sdk';
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { address, refresh, refusal, why, type Base, type Column, type Refusal, type Row, type Undo } from './api';
 import Refused from './Refused';
 import { asText, choices, fits, tall, toSend, type Draft } from './values';
 import { side, useWords } from './words';
+import { mark } from './mark';
 
 type Step = 'form' | 'review' | 'delete';
 /** How long "Undo" stands. */
@@ -28,6 +29,10 @@ export default function RowForm({ base, table, columns, names, rowKey, changes, 
     const [step, setStep] = useState<Step>('form');
     const [problem, setProblem] = useState<Refusal | null>(null);
     const inside = useRef<HTMLDivElement>(null);
+    const held = useCallback((part: HTMLDivElement | null) => {
+        inside.current = part;
+        return mark(part);
+    }, []);
     const place = `${address(uuid, base.id)}/row`;
 
     const sends = [...drafts].map(([name, draft]) => ({ name, draft, sent: toSend(columns.find((one) => one.name === name)!, draft, data?.values[name]) }));
@@ -79,7 +84,7 @@ export default function RowForm({ base, table, columns, names, rowKey, changes, 
 
     return (
         <Dialog open onClose={busy ? () => {} : onClose} preventExternalClose={drafts.size > 0 || busy} title={t(title)}>
-            <div dir={dir} className='dbplus-dialog' ref={inside} tabIndex={-1}>
+            <div dir={dir} className='dbplus-dialog' ref={held} tabIndex={-1}>
                 {!fresh && isPending ? (
                     <div className='dbplus-loading'>
                         <Spinner />
@@ -240,9 +245,9 @@ function Field({ column, fresh, changes, names, problem, value, draft, onDraft }
             ) : column.kind === 'choices' ? (
                 <Select id={id} multiple value={isNull || !text ? [] : text.split(',')} placeholder={isNull ? 'NULL' : hint} options={choices(column.type).map((one) => ({ value: one, label: one }))} onChange={(some) => write(some.join(','))} />
             ) : high ? (
-                <TextArea id={id} {...tied} rows={column.kind === 'json' || text.length > 200 ? 8 : 4} data-code={column.kind !== 'text' || undefined} dir={column.kind === 'text' ? undefined : 'ltr'} placeholder={isNull ? 'NULL' : hint} spellCheck={false} value={isNull ? '' : text} onChange={(event) => write(event.target.value)} />
+                <TextArea id={id} {...tied} rows={column.kind === 'json' || text.length > 200 ? 8 : 4} data-code={column.kind !== 'text' || undefined} dir={column.kind === 'text' ? side(text) : 'ltr'} placeholder={isNull ? 'NULL' : hint} spellCheck={false} value={isNull ? '' : text} onChange={(event) => write(event.target.value)} />
             ) : (
-                <Input id={id} {...tied} dir={column.kind === 'text' ? undefined : 'ltr'} data-code={column.kind === 'binary' || column.kind === 'bits' || undefined} inputMode={column.kind === 'number' ? 'decimal' : undefined} placeholder={isNull ? 'NULL' : (hint ?? (column.kind === 'date' ? '2026-12-31 18:30:00' : undefined))} autoCapitalize='off' autoComplete='off' spellCheck={false} value={isNull ? '' : text} onChange={(event) => write(event.target.value)} />
+                <Input id={id} {...tied} dir={column.kind === 'text' ? side(text) : 'ltr'} data-code={column.kind === 'binary' || column.kind === 'bits' || undefined} inputMode={column.kind === 'number' ? 'decimal' : undefined} placeholder={isNull ? 'NULL' : (hint ?? (column.kind === 'date' ? '2026-12-31 18:30:00' : undefined))} autoCapitalize='off' autoComplete='off' spellCheck={false} value={isNull ? '' : text} onChange={(event) => write(event.target.value)} />
             )}
             {locked && !kept && (
                 <button

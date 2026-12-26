@@ -2,6 +2,7 @@ import { Button, CopyOnClick, Dialog, http, Input, Label, toast, useCurrentServe
 import { createContext, useState } from 'react';
 import { refresh, why, type Base } from './api';
 import { useWords } from './words';
+import { mark } from './mark';
 
 /** What the panel answers. The password is only in it for people who may see passwords. */
 interface Answer {
@@ -31,7 +32,7 @@ export default function Renew({ base, onClose }: { base: Base; onClose: () => vo
     };
     return (
         <Dialog open onClose={waits ? () => {} : onClose} title={t(fresh ? 'rotated' : 'rotate_sure')}>
-            <div dir={dir} className='dbplus-dialog'>
+            <div ref={mark} dir={dir} className='dbplus-dialog'>
                 {!fresh ? (
                     <p>{t('rotate_text', { name: base.name })}</p>
                 ) : (

@@ -249,17 +249,19 @@ function Shares({ base }: { base: Base }) {
             {error && <Refused error={refusal(error)} />}
             {data && !data.length && <p className='dbplus-help'>{t('shares_none')}</p>}
             {(data?.length ?? 0) > 8 && <Input aria-label={t('find_server')} placeholder={t('find_server')} value={find} onChange={(event) => setFind(event.target.value)} />}
-            <div className='dbplus-picks'>
-                {data
-                    ?.filter((one) => one.name.toLowerCase().includes(find.trim().toLowerCase()))
-                    .slice(0, 100)
-                    .map((one) => (
-                        <label key={one.id} className='dbplus-check'>
-                            <Checkbox checked={one.on} disabled={waits} onChange={async (on) => (await send('post', `${address(uuid, base.id)}/shares`, { server: one.id, on })) && void refresh(uuid, base.id)} />
-                            <bdi>{one.name}</bdi>
-                        </label>
-                    ))}
-            </div>
+            {!!data?.length && (
+                <div className='dbplus-picks'>
+                    {data
+                        .filter((one) => one.name.toLowerCase().includes(find.trim().toLowerCase()))
+                        .slice(0, 100)
+                        .map((one) => (
+                            <label key={one.id} className='dbplus-check'>
+                                <Checkbox checked={one.on} disabled={waits} onChange={async (on) => (await send('post', `${address(uuid, base.id)}/shares`, { server: one.id, on })) && void refresh(uuid, base.id)} />
+                                <bdi>{one.name}</bdi>
+                            </label>
+                        ))}
+                </div>
+            )}
         </section>
     );
 }

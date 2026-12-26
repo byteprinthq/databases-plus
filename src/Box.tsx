@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import type { Refusal } from './api';
 import Refused from './Refused';
 import { useWords } from './words';
+import { mark } from './mark';
 
 interface Props {
     title: string;
@@ -26,7 +27,7 @@ export default function Box({ title, action, red, off, waits = false, held, prob
     const { t, dir } = useWords();
     return (
         <Dialog open onClose={waits ? () => {} : onClose} preventExternalClose={held || waits} title={title}>
-            <div dir={dir} className='dbplus-dialog'>
+            <div ref={mark} dir={dir} className='dbplus-dialog'>
                 <form
                     id='dbplus-box'
                     className='dbplus-form'

@@ -7,19 +7,26 @@
 /* The theme's own quiet colour is too pale to read on its cards: at least 4.5 to 1 is wanted. */
 .dbplus-root,
 .dbplus-entry,
-[data-ui='dialog']:has(.dbplus-dialog) {
+:is([role='dialog'], [role='alertdialog'])[data-databases-plus] {
     --dbplus-quiet: color-mix(in oklab, var(--muted-foreground) 25%, var(--foreground));
     scrollbar-color: color-mix(in oklab, var(--foreground) 35%, transparent) transparent;
 }
-[data-ui='dialog']:has(.dbplus-dialog) [data-part='close'] button {
+:is([role='dialog'], [role='alertdialog'])[data-databases-plus] [data-part='close'] button {
     min-width: 2.5rem;
     min-height: 2.5rem;
     border-color: transparent;
     background: none;
     color: var(--dbplus-quiet);
 }
-[data-ui='dialog']:has(.dbplus-dialog) [data-part='close'] button:hover {
+:is([role='dialog'], [role='alertdialog'])[data-databases-plus] [data-part='close'] button:hover {
     color: var(--foreground);
+}
+/* A value reads in its own direction; its field still begins on the side of the page. */
+:is(.dbplus-root, .dbplus-dialog)[dir='rtl'] :is(input, textarea)[dir='auto'] {
+    text-align: right;
+}
+:is(.dbplus-root, .dbplus-dialog)[dir='ltr'] :is(input, textarea)[dir='auto'] {
+    text-align: left;
 }
 .dbplus-dialog:focus {
     outline: none;
@@ -41,19 +48,19 @@ button.dbplus-act,
     letter-spacing: normal;
 }
 /* The panel always reads from left to right; the page and the dialogs of a language that does not say so themselves. */
-[data-ui='dialog']:has(.dbplus-dialog[dir='rtl']),
+:is([role='dialog'], [role='alertdialog'])[data-databases-plus][data-databases-plus='rtl'],
 .dbplus-root[dir='rtl'],
 .dbplus-entry[dir='rtl'] {
     direction: rtl;
     text-align: right;
 }
-[data-ui='dialog']:has(.dbplus-dialog[dir='rtl']) :is([data-part='content'], [data-part='heading'], [data-part='title'], .dbplus-dialog) {
+:is([role='dialog'], [role='alertdialog'])[data-databases-plus][data-databases-plus='rtl'] :is([data-part='content'], [data-part='heading'], [data-part='title'], .dbplus-dialog) {
     text-align: right;
 }
-[data-ui='dialog']:has(.dbplus-dialog[dir='rtl']) [data-part='title'] {
+:is([role='dialog'], [role='alertdialog'])[data-databases-plus][data-databases-plus='rtl'] [data-part='title'] {
     padding-inline: 0 40px;
 }
-[data-ui='dialog']:has(.dbplus-dialog[dir='rtl']) [data-part='close'] {
+:is([role='dialog'], [role='alertdialog'])[data-databases-plus][data-databases-plus='rtl'] [data-part='close'] {
     right: auto;
     left: 0;
 }
@@ -932,8 +939,8 @@ li.dbplus-box .dbplus-heading + .dbplus-help {
     margin-top: 12px;
 }
 /* One button for every kind: the panel's own, which only makes MySQL, and its line that only counts those. Without ours they are there as always. */
-body:has(.dbplus-make) div:not([data-ui]):has(> div > button:not(.dbplus-make) [data-ui='new-button']),
-body:has(.dbplus-make) [data-ui='empty'] button:has([data-ui='new-button']) {
+body[data-databases-plus-make] div:not([data-ui]):has(> div > button:not(.dbplus-make) [data-ui='new-button']),
+body[data-databases-plus-make] [data-ui='empty'] button:has([data-ui='new-button']) {
     display: none;
 }
 .dbplus-list-way {

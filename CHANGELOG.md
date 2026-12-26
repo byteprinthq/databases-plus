@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.1
+
+- In Arabic a stored English text or JSON keeps its full stops and brackets in place while it is shown or edited
+- "Use in other servers" no longer draws an empty box when the owner has no other server
+
 ## 2.0.0
 
 - PostgreSQL, MongoDB and Redis (also Valkey) beside MySQL and MariaDB: hosts under Admin, Database kinds, with a check that says what is wrong

@@ -7,6 +7,7 @@ import { Entry } from './Entry';
 import { useSend } from './send';
 import Sure from './Sure';
 import { count, listed, useWords } from './words';
+import { make } from './mark';
 
 /**
  * Above the panel's own list, which holds MySQL only: the way to our page, the databases of the other kinds and those another server of the
@@ -42,7 +43,7 @@ export default function Kinds() {
                     <p>
                         {t('kinds_used', { used: count(data.used, locale), limit: count(data.limit, locale) })} {full && t('kinds_full')}
                     </p>
-                    <NewButton type='button' className='dbplus-act dbplus-make' disabled={full} onClick={() => setMakes(true)}>
+                    <NewButton ref={make} type='button' className='dbplus-act dbplus-make' disabled={full} onClick={() => setMakes(true)}>
                         {t('make')}
                     </NewButton>
                 </div>

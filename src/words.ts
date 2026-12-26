@@ -60,7 +60,8 @@ export function useWords() {
 export const listed = (all: string[], locale: string) => (locale.startsWith('ar') ? all.map((one) => `\u2068${one}\u2069`).join('، ') : all.join(locale.startsWith('zh') ? '，' : ', '));
 
 /** Something without a letter, such as "-5" or "=1+1", would turn around on an Arabic page. */
-export const side = (text: string) => (/\p{L}/u.test(text) ? undefined : ('ltr' as const));
+/** A stored value reads in its own direction, so its full stops and brackets stay where they were written; without a letter it is left to right. */
+export const side = (text: string) => (/\p{L}/u.test(text) ? ('auto' as const) : ('ltr' as const));
 
 export const count = (number: number, locale: string) => new Intl.NumberFormat(locale).format(number);
 

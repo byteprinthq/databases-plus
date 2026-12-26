@@ -6,6 +6,7 @@ import Queries from './Queries';
 import Refused from './Refused';
 import Value from './Value';
 import { count, useWords, when } from './words';
+import { mark } from './mark';
 
 type Answer = { ask: Question[] } | { ask?: undefined; results: Result[]; trouble: string | null; details: string | null };
 interface Past {
@@ -167,7 +168,7 @@ export default function Sql({ base, limits }: { base: Base; limits: About['limit
             )}
 
             <Dialog open={!!asks} onClose={busy ? () => {} : () => setAsks(null)} title={t('sure_title')}>
-                <div dir={dir} className='dbplus-dialog'>
+                <div ref={mark} dir={dir} className='dbplus-dialog'>
                     <ul className='dbplus-changes'>
                         {asks?.about.map((one, at) => (
                             <li key={at}>

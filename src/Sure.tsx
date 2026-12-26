@@ -1,6 +1,7 @@
 import { Button, Dialog, Input, Label } from '@pterodactyl/sdk';
 import { useState } from 'react';
 import { useWords } from './words';
+import { mark } from './mark';
 
 /** The question before something final. With a name it has to be typed. */
 export default function Sure({ title, text, name, action, waits, red, onClose, onSure }: { title: string; text: string; name: string | null; action: string; waits: boolean; red?: boolean; onClose: () => void; onSure: (typed: string | null) => void }) {
@@ -8,7 +9,7 @@ export default function Sure({ title, text, name, action, waits, red, onClose, o
     const [typed, setTyped] = useState('');
     return (
         <Dialog open onClose={waits ? () => {} : onClose} title={title}>
-            <div dir={dir} className='dbplus-dialog'>
+            <div ref={mark} dir={dir} className='dbplus-dialog'>
                 <form
                     id='dbplus-sure'
                     className='dbplus-form'

@@ -120,8 +120,12 @@ file_put_contents('/tmp/dbplus-redis.txt', $file);
 $is('a file', true, str_contains($file, "$n:hash"));
 $base = "x-$two->id";
 $there = Engine::as($two);
+$is('and it says whose it is', true, str_contains($file, 'zrzur-bloxent 1 '));
 $done = $bring($full, 'a.redis', $file);
 $is('import', ['done', null], [$done['status'], $done['trouble'] ?? null]);
+// As files began until 2.0.2.
+$done = $bring($full, 'b.redis', preg_replace_callback('/\$(\d+)\r\nzrzur-bloxent 1 /', fn (array $one): string => '$'.($one[1] + 2)."\r\nzrzur-byteprint 1 ", $file, 1));
+$is('import of a file from before', ['done', null], [$done['status'], $done['trouble'] ?? null]);
 // The user of a database may not SCAN: it would see the names of all the others.
 $root = new Databases\Wire\Redis(new Databases\Wire\Address($hosts['redis']['host'], $hosts['redis']['port']), null, $hosts['redis']['password']);
 $sum = function (string $name) use ($root): array {

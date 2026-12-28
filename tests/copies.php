@@ -85,7 +85,7 @@ foreach ($kinds as $kind => [$base, $name, $has, $harm, $whole]) {
     $is("$kind: plan off", 204, $ask($full, 'PUT', '/plan', ['on' => false]));
     $files = array_map(fn (array $one): string => Copies::path($one['id']), $json('copies') ?? []);
 }
-// Version 1 breaks off at a kind of work it does not know, so it must find none of them with a database of the panel after "byp undo".
+// Version 1 breaks off at a kind of work it does not know, so it must find none of them with a database of the panel after "blx undo".
 $is('nothing version 1 cannot read', [], Databases\Task::query()->whereNotNull('database_id')->whereNotIn('kind', ['import', 'export', 'copy', 'empty'])->pluck('kind')->all());
 $is('and they are there', true, Databases\Task::query()->where('panel_id', $main->id)->exists());
 // When the next one is, by day, week and month, also at the end of a month.

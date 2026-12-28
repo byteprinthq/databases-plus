@@ -46,7 +46,7 @@ final class Export
         if (! $csv && $this->about['phase'] === 'tables' && $this->about['i'] === 0 && $this->about['after'] === null) {
             $this->about['size'] = 0;
             $this->open('out');
-            $this->put("-- Zrzur Byteprint, Databases\n-- ".str_replace(["\n", "\r"], self::GAPS, $this->base->database).', '.gmdate('Y-m-d H:i')." UTC\n\nSET NAMES utf8mb4;\nSET @OLD_TIME_ZONE=@@TIME_ZONE, TIME_ZONE='+00:00';\nSET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0;\nSET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0;\nSET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO';\n");
+            $this->put("-- Zrzur Bloxent, Databases\n-- ".str_replace(["\n", "\r"], self::GAPS, $this->base->database).', '.gmdate('Y-m-d H:i')." UTC\n\nSET NAMES utf8mb4;\nSET @OLD_TIME_ZONE=@@TIME_ZONE, TIME_ZONE='+00:00';\nSET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0;\nSET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0;\nSET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO';\n");
         }
         for (; $this->about['phase'] === 'tables' && $this->about['i'] < count($this->about['tables']); $this->next()) {
             if (microtime(true) > $until) {

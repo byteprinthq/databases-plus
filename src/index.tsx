@@ -3,6 +3,7 @@ import { definePterodactylExtension, useCurrentServerRequired } from '@pterodact
 import Kinds from './Kinds';
 import { useHasDatabases } from './any';
 import { useOpen } from './plans';
+import { named } from './named';
 
 /** On the panel's page of databases, above its own list. Not where the extension is closed for the server. */
 function Way() {
@@ -11,7 +12,7 @@ function Way() {
 
 export default definePterodactylExtension({
     setup({ screens, slots }) {
-        screens.register('main', () => import('./Page'), {
+        screens.register('main', named(() => import('./Page')), {
             // Both hooks are called first: a hook may not be skipped.
             visible: function useHere({ server }) {
                 const open = useOpen('databases-plus', server);
@@ -19,7 +20,7 @@ export default definePterodactylExtension({
                 return open && any;
             },
         });
-        screens.register('admin', () => import('./admin/Hosts'));
+        screens.register('admin', named(() => import('./admin/Hosts')));
         slots.register('server.databases.before', Way);
     },
 });

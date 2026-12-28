@@ -62,7 +62,7 @@ final class Move implements Mover
         $left = $seen = [];
         $done = 0;
         $say = fn (string|int|float ...$words) => $put(Redis::words($words));
-        $say('ECHO', 'zrzur-byteprint 1 '.$this->own->prefix());
+        $say('ECHO', 'zrzur-bloxent 1 '.$this->own->prefix());
         $times = true;
         $this->names(function (array $names) use ($say, $beat, &$left, &$seen, &$done, &$times): void {
             // A name the walk shows twice is written once. Only a short mark of each is kept.
@@ -222,7 +222,7 @@ final class Move implements Mover
                 }
                 $verb = strtoupper($words[0]);
                 if ($verb === 'ECHO') {
-                    $before = preg_match('/^zrzur-byteprint 1 (\S+:)$/D', $words[1] ?? '', $found) === 1 ? $found[1] : $before;
+                    $before = preg_match('/^zrzur-(?:bloxent|byteprint) 1 (\S+:)$/D', $words[1] ?? '', $found) === 1 ? $found[1] : $before;
 
                     continue;
                 }

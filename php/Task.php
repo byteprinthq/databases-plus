@@ -89,7 +89,7 @@ final class Task extends Model
     }
 
     /**
-     * Where a copy, bringing one back or fetching is written down. Version 1 breaks off at a kind of work it does not know, so after "byp undo"
+     * Where a copy, bringing one back or fetching is written down. Version 1 breaks off at a kind of work it does not know, so after "blx undo"
      * it must not find these with a database of the panel.
      *
      * @return array{panel_id: int}|array{own_id: string}

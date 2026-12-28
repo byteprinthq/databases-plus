@@ -3,7 +3,7 @@
 PostgreSQL, MongoDB and Redis for the servers of your panel, beside the MySQL and MariaDB it knows already, and a desk for all of them: look into tables,
 documents and keys, change them, run SQL, import, export, and keep copies by plan.
 
-Made by [Zrzur](https://zrzur.com), part of [Byteprint](https://github.com/byteprinthq): extensions and a new look for Pterodactyl v2.
+Made by [Zrzur](https://zrzur.com), part of [Bloxent](https://github.com/bloxent): extensions and a new look for Pterodactyl v2.
 
 ![The rows of a table, with the list of tables beside them](art/page.webp)
 
@@ -142,15 +142,15 @@ It works with MariaDB 10.3 and newer, MySQL 8, PostgreSQL 12 and newer, MongoDB 
 
 You need Pterodactyl v2.
 
-**In the panel.** Download the `.pteroext` file of the [newest release](https://github.com/byteprinthq/databases-plus/releases/latest). In the admin area open **Extensions**, press **Install**,
+**In the panel.** Download the `.pteroext` file of the [newest release](https://github.com/bloxent/databases-plus/releases/latest). In the admin area open **Extensions**, press **Install**,
 choose the file and tick **Enable after install**. For an update do the same with the newer file; the panel asks before it replaces the old one.
 
-**With one press.** Our free page [Byteprint](https://github.com/byteprinthq/byteprint#install) in the admin area lists all our extensions, installs and updates them, and goes back when
+**With one press.** Our page [Bloxent](https://github.com/bloxent/bloxent#install) in the admin area lists all our extensions, installs and updates them, and goes back when
 you do not like a version. You bring it into the panel once.
 
-**With one line.** [byp](https://github.com/byteprinthq/byteprint) is our free tool for the machine the panel runs on. It installs, updates and takes back:
+**With one line.** [blx](https://github.com/bloxent/bloxent) is our tool for the machine the panel runs on. It installs, updates and takes back:
 
-    byp install https://github.com/byteprinthq/databases-plus
+    blx install https://github.com/bloxent/databases-plus
 
 The panel's queue worker and scheduler (cron) have to run, as Pterodactyl asks for anyway.
 
@@ -311,7 +311,7 @@ Before you remove it, know what goes with it:
 
 Then:
 
-    byp remove databases-plus
+    blx remove databases-plus
 
 This deletes the exported files, the copies, all lists, the hosts with their passwords and the statements people ran.
 
@@ -319,7 +319,7 @@ If you **switched it off** under Admin, Extensions before removing it, the panel
 `storage/app/databases-plus` and `storage/app/databases-plus-copies`, the tables whose names begin with `dbplus_` (among them the encrypted passwords of your hosts),
 and the lines with `create_dbplus` in the table `migrations`. Switch it on again before you remove it, or delete them yourself.
 
-**Going back to version 1** with `byp undo databases-plus`: the databases of MySQL and MariaDB work as before. Hosts, databases of the other kinds, copies and
+**Going back to version 1** with `blx undo databases-plus`: the databases of MySQL and MariaDB work as before. Hosts, databases of the other kinds, copies and
 plans sleep in the panel's database until you update again; no copies are made meanwhile. If you remove version 1 after that, what version 2 kept stays behind,
 as if it had been switched off. So update again before you remove it.
 
@@ -327,14 +327,14 @@ The databases themselves are not touched in any of these cases. If you set up ph
 
 ## Build it yourself
 
-    byp dev
+    blx dev
 
 Tests: `tests/units.php` needs only PHP and `tests/scan.test.mjs` only Node. The others run inside a test panel with a database host and make servers, databases and
 people of their own: `php tests/bench.php panel "<name of the host>"`, and the same with `walls` (attacks) and `undo`. Not on a panel people use.
 
 ## Made by Zrzur
 
-This is part of [Byteprint](https://github.com/byteprinthq), a volunteer project by [Zrzur](https://zrzur.com), the open-source group chat for friends and communities.
+This is part of [Bloxent](https://github.com/bloxent), a volunteer project by [Zrzur](https://zrzur.com), the open-source group chat for friends and communities.
 Questions and wishes: the issues here, or the [Zrzur server](https://zrzur.cc/zrzur).
 
 ## Licence
@@ -348,3 +348,5 @@ Questions and wishes: the issues here, or the [Zrzur server](https://zrzur.cc/zr
 - Parts that came from others keep their own licence. They are named in the file.
 
 The source is open to read; it is not "open source" in the sense of the Open Source Initiative, because of the third point.
+
+The line "Bloxent by Zrzur" has to stay visible. Where it is removed or hidden, the extensions of Bloxent stop until it is back. The panel, its servers and its files are not touched, and nothing is sent to us. Other changes to the code are allowed as the license says.

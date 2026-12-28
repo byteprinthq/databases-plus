@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.2
+
+- Planned copies can be downloaded and brought back on panels whose scheduler runs as root. What an earlier version left closed is opened by itself
+- At the bottom of the page stands whose work this is
+
 ## 2.0.1
 
 - In Arabic a stored English text or JSON keeps its full stops and brackets in place while it is shown or edited

@@ -16,6 +16,7 @@ final class WorkCommand extends Command
 
     public function handle(): int
     {
+        Place::settle();
         $task = Task::query()->with(['base.host', 'own.host', 'server', 'user'])->find($this->argument('task'));
         if ($task !== null && $task->byItself() && $task->status === 'running') {
             Desk::work($task);

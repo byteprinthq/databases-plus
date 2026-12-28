@@ -34,6 +34,7 @@ import State from './State';
 import Tables from './Tables';
 import { Going, ofCopies } from './Tasks';
 import { useWords } from './words';
+import Credit from './Credit';
 
 export default function Page() {
     const { uuid, identifier } = useCurrentServerRequired().attributes;
@@ -92,6 +93,7 @@ export default function Page() {
                 )}
                 {renews && <Renew base={renews} onClose={() => setRenews(null)} />}
             </div>
+            <Credit />
         </ServerContentBlock>
     );
 }

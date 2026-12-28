@@ -14,6 +14,7 @@ final class CopiesCommand extends Command
 
     public function handle(): int
     {
+        Place::mend();
         $this->components->info(Plan::run().' begun.');
 
         return self::SUCCESS;
